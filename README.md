@@ -9,8 +9,8 @@ Open [Wholome-Reef-Ark.html](Wholome-Reef-Ark.html) in a WebGL-capable browser. 
 - Drag to orbit, and scroll or pinch to zoom.
 - The Looking Glass corner window lets the reef scene show through its transparent openings and links to [Overview Solutions](https://overview.solutions/).
 - Select **Run float cycle** to see the proposed surfacing and recovery sequence.
-- The readings panel shows fish, reef, and water layers. Select a lane or a measurement marker to change which metric the timelines show.
-- The deployment timeline runs from the simulated March 15, 2025 installation through today in Puerto Rico. Select a date to inspect the adjacent daily timeline. The timelines show fish taxa, live coral cover, and dissolved oxygen as colored lines on separate scales. On wide screens they sit beside the readings. Fish, reef, and lab layers show the latest sample available at that time. Oxygen and temperature show the selected hour. Gaps indicate missed observations. The scene lighting follows the selected date and Puerto Rico hour using an approximate solar elevation and simulated cloud cover. Select an event under the deployment timeline to preview a simulated algae bloom, sediment plume, oil spill, or storm. Phytoplankton counts and chlorophyll-a represent simulated periodic lab samples.
+- The panel shows deployment and daily timelines for observed fish taxa, live coral cover, and dissolved oxygen. Select a colored legend entry or a scene marker to change the timestamp readout.
+- The simulated archive begins on March 15, 2025. Select a date to inspect its daily timeline. Fish and reef growth in the scene follow the selected time. Lighting uses approximate solar elevation and simulated cloud cover. Event buttons jump to the modeled algae bloom, sediment plume, oil spill, or storm.
 
 The buoy, camera, and sampling workflows are design concepts. The viewer has no live instrument connection.
 

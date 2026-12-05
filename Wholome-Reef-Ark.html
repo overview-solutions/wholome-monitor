@@ -6,9 +6,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefbfa;background:#09212a;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}header,aside,footer{position:absolute;z-index:1}header{top:26px;left:30px;pointer-events:none}h1{font:600 clamp(26px,4vw,48px) Georgia,serif;margin:6px 0}small{color:#a8e3df;letter-spacing:.13em;text-transform:uppercase}aside{bottom:26px;left:30px;width:min(345px,calc(100vw - 60px));padding:18px;background:#06222be8;border:1px solid #75c5c455;border-radius:16px}strong{font-size:17px}p{margin:8px 0 14px;color:#c1dedf;line-height:1.45}button{cursor:pointer;color:#082b30;background:#a5f0dc;border:0;padding:9px 13px;border-radius:8px;font:600 14px system-ui}button+button{margin-left:7px;background:#234950;color:white}footer{right:30px;bottom:26px;color:#c5e6e7;pointer-events:none;text-shadow:0 1px 3px #10252b}.label{position:absolute;pointer-events:none;transform:translateY(-50%);padding:4px 8px;background:#082833e8;border-left:2px solid #ace9dc;white-space:nowrap;font-size:12px;color:#e4fbf4}@media(max-width:700px){header,aside{left:14px}aside{bottom:14px;width:min(340px,calc(100vw - 28px))}footer{display:none}.label{font-size:10px}}
 
-#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(790px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
+#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(550px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
 #metrics button{margin:0;color:inherit}
-#method{font-size:11px;margin:6px 0 0}
 .heatspot{pointer-events:auto;color:#e4fbf4;font-weight:600;border-radius:3px}
 .heatspot:focus-visible{outline:2px solid #fff}
 
@@ -22,46 +21,19 @@
 .project-link:hover,.project-link:focus-visible{color:#fff}
 .github-link:hover{color:#fff}
 .github-link:focus-visible{outline:2px solid #d3eeee}
-#reading .metric-lane{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;align-items:center;padding:4px 0}
-#reading .metric-lane + .metric-lane{border-top:1px solid #39626a65}
-.metric-lane small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
-#metrics [data-metric]{padding:1px 4px;background:none;font-size:12px}
-#metrics [data-metric][aria-pressed="true"]{color:#a5f0dc;text-decoration:underline;text-underline-offset:3px}
-#reading .lane-cells{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
-#reading .metric-cell,#metrics .cover-row{display:inline-flex;align-items:center;gap:4px;padding:1px 0;background:none;font-size:11px;line-height:1.25}
-#reading .metric-cell b,#reading .cover-row b{color:#a5f0dc;white-space:nowrap}
-#reading i{flex:none;width:6px;height:6px;border-radius:50%}
-#metrics .cover-row:hover,#metrics .cover-row:focus-visible{text-decoration:underline;outline-offset:2px}
-#reading .visual-metric{position:relative;min-height:23px;cursor:help}
-#reading [data-cover]{cursor:pointer}
-#reading .visual-metric::after{content:attr(data-label);visibility:hidden;position:absolute;z-index:3;bottom:100%;left:0;width:max-content;max-width:145px;white-space:normal;padding:4px 6px;border-radius:4px;background:#061b22;color:#fff;pointer-events:none}
-#reading .visual-metric:is(:hover,:focus-visible)::after{visibility:visible}
-.fish-icon{display:inline-block;width:23px;height:13px;background:var(--fish);clip-path:polygon(0 12%,27% 35%,42% 12%,68% 1%,87% 18%,100% 50%,87% 82%,68% 99%,42% 88%,27% 65%,0 88%,8% 50%)}
-.fish-icon::after{content:"";display:block;width:3px;height:3px;border-radius:50%;margin:4px 0 0 17px;background:#06222b}
-#reading .reef-icon{width:16px;height:12px;border-radius:2px;background:var(--reef)}
-.reef-icon.coral{clip-path:polygon(15% 15%,31% 15%,31% 45%,44% 56%,44% 0,58% 0,58% 46%,76% 28%,76% 9%,91% 9%,91% 36%,65% 65%,65% 100%,36% 100%,36% 71%,15% 49%)}
-.reef-icon.turf{clip-path:polygon(0 100%,10% 25%,25% 68%,37% 10%,50% 66%,63% 22%,73% 64%,88% 33%,100% 100%)}
-.reef-icon.macro{clip-path:polygon(40% 100%,39% 65%,4% 38%,10% 17%,42% 39%,49% 0,64% 3%,62% 49%,95% 22%,100% 44%,62% 75%,62% 100%)}
-.reef-icon.substrate{clip-path:polygon(0 75%,23% 34%,42% 43%,60% 18%,80% 32%,100% 75%,86% 94%,12% 94%)}
-.water-icon{font-size:12px;line-height:1;color:#9bd8e3}
-#reading #water-cells{gap:2px 6px}
-#reading #water-cells .visual-metric{min-height:17px;gap:2px;font-size:10px}
-#reading #water-cells .visual-metric b{font-variant-numeric:tabular-nums}
-.panel-layout{display:grid;grid-template-columns:minmax(215px,.85fr) minmax(0,1.15fr);gap:8px;align-items:stretch}
 .timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .timeline-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 9px;margin:1px 0;font-size:9px}
-.timeline-legend span::before{content:"";display:inline-block;width:9px;height:2px;margin-right:4px;vertical-align:middle;background:var(--series)}
-@media(max-width:620px){.panel-layout{grid-template-columns:minmax(0,1fr)}}
+.timeline-legend button::before{content:"";display:inline-block;width:9px;height:2px;margin-right:4px;vertical-align:middle;background:var(--series)}
+.timeline-legend button{padding:2px 4px;background:transparent;font:inherit}
+.timeline-legend button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
 .timeline{display:flex;flex-direction:column;min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
 .timeline svg{display:block;width:100%;height:auto;min-height:108px;flex:1 0 108px}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-span{color:#ffa3a3}
-.measurement-notes{font-size:10px;margin-top:4px;color:#c1dedf}
-.measurement-notes summary{cursor:pointer}
-@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(790px,calc(100vw - 20px))}}
-@media(max-width:690px){#reading .metric-lane{grid-template-columns:60px minmax(0,1fr)}header{top:12px}}
+@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(550px,calc(100vw - 20px))}}
+@media(max-width:690px){header{top:12px}}
 #metrics .water-events{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:3px}
 #metrics .water-events button{padding:1px 4px;font-size:9px;background:#183c45;border-left:2px solid var(--event-color)}
 #metrics .water-events button[aria-pressed="true"]{background:#31575d;color:#fff}
@@ -74,12 +46,6 @@
 </a></header>
 <aside><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
 <aside id="metrics">
-<div class="panel-layout">
-<div id="reading" aria-label="Simulated reef readings">
-<section class="metric-lane"><div><button data-metric="fish">Fish</button><small id="fish-caption"></small></div><div class="lane-cells" id="fish-cells"></div></section>
-<section class="metric-lane"><div><button data-metric="cover">Reef</button><small id="cover-caption"></small></div><div class="lane-cells" id="cover-cells"></div></section>
-<section class="metric-lane"><div><button data-metric="water">Water</button><small id="water-caption"></small></div><div class="lane-cells" id="water-cells"></div></section>
-</div>
 <div class="timeline-layer" aria-label="Reading timelines">
 <div class="timeline-legend" id="timeline-legend"></div>
 <section class="timeline" aria-label="Deployment history">
@@ -97,8 +63,6 @@
 <small id="water-conditions"></small>
 </section>
 </div>
-</div>
-<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings and growth are simulated. Fish in the scene illustrate the last clip’s MaxN. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour. Timeline lines use separate scales for fish taxa, live coral cover, and dissolved oxygen. Points mark sampled hours.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
 <button class="label heatspot" id="cover-mark" data-metric="cover">Photoquadrat</button>
@@ -341,59 +305,12 @@ scene.add(new T.Line(new T.BufferGeometry().setFromPoints(corners),new T.LineBas
 const pointPalette=[0xffaf8b,0xd8d76f,0x6be0af,0xb4adad];
 const gridPoints=Array.from({length:25},(_,i)=>rounded(pointPalette[0],quadratStation.x+.10+(i%5)*.2,quadratStation.y+.06,quadratStation.z+.10+Math.floor(i/5)*.2,.034,.034,.034));
 const taxa=['Blue tang','Bluehead wrasse','Stoplight parrotfish','Yellowtail snapper'];
-const coverTypes=['Live hard coral','Turf algae','Macroalgae','Other substrate'];
-let highlightedCover=-1;
-function highlightCover(category){
-  if(highlightedCover===category)return;
-  for(const index of [highlightedCover,category]){
-    if(index<0)continue;
-    const active=index===category;
-    coverGroups[index].traverse(object=>{
-      if(!object.isMesh)return;
-      object.material.emissive.setHex(active?pointPalette[index]:0);
-      object.material.emissiveIntensity=index===3?.32:.78;
-    });
-  }
-  highlightedCover=category;
-  updatePointHighlights();
-}
-function updatePointHighlights(){
-  for(const point of gridPoints)point.scale.setScalar(point.userData.cover===highlightedCover?.063:.034);
-}
-function coverRows(values,format){
-  const shapes=['coral','turf','macro','substrate'];
-  return coverTypes.map((name,i)=>'<button type="button" class="cover-row visual-metric" data-cover="'+i+'" data-label="'+name+'" aria-label="'+name+' '+format(values[i])+'"><i aria-hidden="true" class="reef-icon '+shapes[i]+'" style="--reef:#'+pointPalette[i].toString(16)+'"></i><b>'+format(values[i])+'</b></button>').join('');
-}
-
-const metrics=document.querySelector('#metrics');
-const reading=document.querySelector('#reading');
-for(const event of ['pointerover','focusin','click']){
-  reading.addEventListener(event,({target})=>{
-    const row=target.closest('[data-cover]');
-    if(row)highlightCover(Number(row.dataset.cover));
-  });
-}
-for(const event of ['pointerout','focusout']){
-  reading.addEventListener(event,({target,relatedTarget})=>{
-    const row=target.closest('[data-cover]');
-    if(row&&!row.contains(relatedTarget))highlightCover(-1);
-  });
-}
-const method=document.querySelector('#method');
-const tabs=[...document.querySelectorAll('[data-metric]')];
 let selected='fish';
-const explanations={
-  fish:'Review a fixed 10-minute clip and identify each visible taxon. MaxN is its highest simultaneous count in any frame. Use matched views, visibility and effort for comparisons. These are detections and relative counts within the camera view.',
-  cover:'Photograph the same marked patch at a fixed angle and scale. Classify the substrate at each marked point. Cover is the share of scorable points in each category. This patch estimates local cover. Repeat across multiple patches to characterize the reef.',
-  water:'An optical oxygen probe and temperature sensor sample the water at the pod. Track overnight oxygen lows and compare with a matched-depth reference station. These readings describe habitat conditions. Fish and cover come from separate observations.'
-};
 function selectMetric(metric){
-  highlightCover(-1);
   selected=metric;
-  method.textContent=explanations[metric];
-  tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.metric===metric)));
+  document.querySelectorAll('[data-metric]').forEach(tab=>
+    tab.setAttribute('aria-pressed',String(tab.dataset.metric===metric)));
   cone.visible=metric==='fish';
-  gridPoints.forEach(point=>{point.visible=metric==='cover';});
   drawHistory();
 }
 const installStamp=Date.UTC(2025,2,15);
@@ -500,8 +417,8 @@ const timelineMetric={
   water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',range:[4,8],gap:[1,1]}
 };
 const metricEntries=Object.entries(timelineMetric);
-document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([,metric])=>
-  '<span style="--series:'+metric.color+'">'+metric.label+'</span>').join('');
+document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,metric])=>
+  '<button type="button" data-metric="'+key+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
 function plotTimeline(chart,series,maxX,selectedX){
   const deployment=chart===deploymentChart;
   const x=index=>5+170*index/Math.max(1,maxX);
@@ -526,7 +443,7 @@ function plotTimeline(chart,series,maxX,selectedX){
 function drawHistory(){
   const day=Number(dayControl.value),hour=Number(hourControl.value);
   showWaterConditions(day,hour);
-  updateMetrics(day,hour);
+  updateSceneAtTime(day,hour);
   const metric=timelineMetric[selected];
   const history=metricEntries.map(([key,series])=>archive.flatMap((entry,index)=>
     entry[key].length?[[index,mean(entry[key].map(series.value))]]:[]));
@@ -553,33 +470,6 @@ function paintQuadrat(points){
     point.userData.cover=categories[(index*11)%categories.length];
     point.material.color.setHex(pointPalette[point.userData.cover]);
   });
-  updatePointHighlights();
-}
-const planktonGroups=['Diatoms','Dinoflagellates','Other flagellates'];
-function planktonSample(day){
-  const season=.5+.5*Math.cos((day-235)*2*Math.PI/365);
-  return {
-    groups:[Math.round(1800+4300*season+950*fluctuation(day,2)),Math.round(700+1700*fluctuation(day,5)),day%3===0?0:Math.round(550+1400*fluctuation(day,8))],
-    chlorophyll:.20+.31*season+.14*fluctuation(day,11)
-  };
-}
-function fishCells(counts){
-  const colors=fishColors.map(color=>'#'+color.toString(16));
-  return taxa.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+', MaxN '+counts[i]+'"><span class="fish-icon" aria-hidden="true" style="--fish:'+colors[i]+'"></span><b>'+counts[i]+'</b></span>').join('');
-}
-function cells(names,values){
-  const marks=['◌','♨','◈','✴','∿','⁙','✦'];
-  return names.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+' '+values[i]+'"><span class="water-icon" aria-hidden="true">'+marks[i]+'</span><b>'+values[i]+'</b></span>').join('');
-}
-function lane(metric,caption,content){
-  const label=document.querySelector('#'+metric+'-caption');
-  const row=document.querySelector('#'+metric+'-cells');
-  if(label.textContent!==caption)label.textContent=caption;
-  if(row.dataset.rendered!==content){
-    if(metric==='cover')highlightCover(-1);
-    row.innerHTML=content;
-    row.dataset.rendered=content;
-  }
 }
 function latestSample(metric,day,hour){
   for(let index=day;index>=0;index--){
@@ -587,9 +477,6 @@ function latestSample(metric,day,hour){
     if(record)return {day:index,record};
   }
   return null;
-}
-function sampleTime(sample){
-  return formatDay(sample.day).replace(/, \d{4}$/,'')+' '+String(sample.record.hour).padStart(2,'0')+':00';
 }
 function updateReefScene(day,counts,cover){
   const coralCover=(cover?.[0]??4)/25;
@@ -611,25 +498,12 @@ function updateReefScene(day,counts,cover){
     group.scale.setScalar(size*maturity);
   }
 }
-function updateMetrics(day,hour){
+function updateSceneAtTime(day,hour){
   const fish=latestSample('fish',day,hour);
   const reef=latestSample('cover',day,hour);
-  const water=archive[day].water.find(record=>record.hour===hour);
   updateReefScene(day,fish?.record.counts,reef?.record.points);
-  lane('fish',fish?sampleTime(fish)+' · MaxN':'No clip',fishCells(fish?.record.counts??taxa.map(()=> '—')));
-  lane('cover',reef?sampleTime(reef):'No survey',
-    coverRows(reef?.record.points??coverTypes.map(()=>null),value=>value===null?'—':value*4+'%'));
   gridPoints.forEach(point=>{point.visible=selected==='cover'&&!!reef;});
   if(reef)paintQuadrat(reef.record.points);
-
-  const plankton=reef?planktonSample(reef.day):null;
-  const probe=water?'Probe at '+String(hour).padStart(2,'0')+':00':'No probe reading';
-  lane('water',plankton?probe+' · Lab '+sampleTime(reef):probe,cells(
-    ['Dissolved O₂','Temperature',...planktonGroups,'Detected groups','Chlorophyll-a'],
-    [water?water.oxygen.toFixed(2)+' mg/L':'—',water?water.temperature.toFixed(1)+' °C':'—',
-      ...planktonGroups.map((_,i)=>plankton?plankton.groups[i].toLocaleString()+' cells/L':'—'),
-      plankton?plankton.groups.filter(count=>count>0).length:'—',
-      plankton?plankton.chlorophyll.toFixed(2)+' µg/L':'—']));
 }
 selectMetric(selected);
 
