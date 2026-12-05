@@ -33,14 +33,12 @@
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-span{color:#ffa3a3}
-#metrics footer{top:8px;right:48px;bottom:auto;font-size:10px}
 @media(max-width:700px){
   header{top:12px}
   #float-controls{top:104px;right:10px;width:min(245px,calc(100vw - 20px));padding:8px}
   #float-controls p{font-size:12px}
   .timeline-layer{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 30px}
   .overview-link{width:28px}
-  #metrics footer{display:none}
 }
 #metrics .water-events{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:3px}
 #metrics .water-events button{padding:1px 4px;font-size:9px;background:#183c45;border-left:2px solid var(--event-color)}
@@ -55,7 +53,6 @@
 <aside id="float-controls"><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
 <aside id="metrics">
 
-<footer>Drag to orbit · Scroll or pinch to zoom</footer>
 <div class="timeline-layer" aria-label="Reading timelines">
 <div class="timeline-legend" id="timeline-legend"></div>
 <section class="timeline" aria-label="Deployment history">
