@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefbfa;background:#09212a;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}header,aside,footer{position:absolute;z-index:1}header{top:26px;left:30px;pointer-events:none}h1{font:600 clamp(26px,4vw,48px) Georgia,serif;margin:6px 0}small{color:#a8e3df;letter-spacing:.13em;text-transform:uppercase}aside{bottom:26px;left:30px;width:min(345px,calc(100vw - 60px));padding:18px;background:#06222be8;border:1px solid #75c5c455;border-radius:16px}strong{font-size:17px}p{margin:8px 0 14px;color:#c1dedf;line-height:1.45}button{cursor:pointer;color:#082b30;background:#a5f0dc;border:0;padding:9px 13px;border-radius:8px;font:600 14px system-ui}button+button{margin-left:7px;background:#234950;color:white}footer{right:30px;bottom:26px;color:#c5e6e7;pointer-events:none;text-shadow:0 1px 3px #10252b}.label{position:absolute;pointer-events:none;transform:translateY(-50%);padding:4px 8px;background:#082833e8;border-left:2px solid #ace9dc;white-space:nowrap;font-size:12px;color:#e4fbf4}@media(max-width:700px){header,aside{left:14px}aside{bottom:14px;width:min(340px,calc(100vw - 28px))}footer{display:none}.label{font-size:10px}}
 
-#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(740px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
+#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(550px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
 #metrics button{margin:0;color:inherit}
 #method{font-size:11px;margin:6px 0 0}
 .heatspot{pointer-events:auto;color:#e4fbf4;font-weight:600;border-radius:3px}
@@ -43,17 +43,20 @@
 .reef-icon.turf{clip-path:polygon(0 100%,10% 25%,25% 68%,37% 10%,50% 66%,63% 22%,73% 64%,88% 33%,100% 100%)}
 .reef-icon.macro{clip-path:polygon(40% 100%,39% 65%,4% 38%,10% 17%,42% 39%,49% 0,64% 3%,62% 49%,95% 22%,100% 44%,62% 75%,62% 100%)}
 .reef-icon.substrate{clip-path:polygon(0 75%,23% 34%,42% 43%,60% 18%,80% 32%,100% 75%,86% 94%,12% 94%)}
-.water-icon{font-size:15px;line-height:1;color:#9bd8e3}
-.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
-.timeline{min-width:0;padding:4px 6px;background:#10303a;border-radius:6px}
+.water-icon{font-size:12px;line-height:1;color:#9bd8e3}
+#reading #water-cells{gap:2px 6px}
+#reading #water-cells .visual-metric{min-height:17px;gap:2px;font-size:10px}
+#reading #water-cells .visual-metric b{font-variant-numeric:tabular-nums}
+.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:3px}
+.timeline{min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
-.timeline svg{display:block;width:100%;height:35px}
+.timeline svg{display:block;width:100%;height:27px}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-span{color:#ffa3a3}
 .measurement-notes{font-size:10px;margin-top:4px;color:#c1dedf}
 .measurement-notes summary{cursor:pointer}
-@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(740px,calc(100vw - 20px))}}
+@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(550px,calc(100vw - 20px))}}
 @media(max-width:690px){#reading .metric-lane{grid-template-columns:60px minmax(0,1fr)}header{top:12px}}
 </style>
 <header><small><a class="project-link" href="https://www.wholome.com/platforms/puerto-rico-y29kq" aria-label="Wholome Puerto Rico project">Puerto Rico</a></small><h1>Wholome Reef Ark</h1><small>Peek-a-Buoy prototype</small>
