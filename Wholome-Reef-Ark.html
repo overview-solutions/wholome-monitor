@@ -80,7 +80,7 @@ header{display:flex;align-items:center;gap:10px}
 <div id="timeline-legend"></div>
 </div>
 <section class="timeline" aria-label="Deployment history">
-<strong>Since installation</strong>
+<strong>Since installation · 7-day averages</strong>
 <div class="water-events" id="water-events" aria-label="Simulated water events"></div>
 <svg id="deployment-chart" viewBox="0 0 180 180" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and all water metrics since installation"></svg>
 <div id="deployment-months" aria-hidden="true"></div>
@@ -498,10 +498,17 @@ Object.entries(waterMetrics).filter(([key])=>key!=='oxygen').forEach(([key,metri
 });
 const metricEntries=Object.entries(timelineMetric);
 const samples=(entry,key,metric)=>entry[metric.group??key];
-const history=metricEntries.map(([key,metric])=>archive.flatMap((entry,index)=>{
-  const records=samples(entry,key,metric);
-  return records.length?[[index,mean(records.map(metric.value))]]:[];
-}));
+const history=metricEntries.map(([key,metric])=>{
+  const dailyMeans=archive.map(entry=>{
+    const records=samples(entry,key,metric);
+    return records.length?mean(records.map(metric.value)):null;
+  });
+  return dailyMeans.flatMap((value,day)=>{
+    if(value===null)return [];
+    const window=dailyMeans.slice(Math.max(0,day-6),day+1).filter(sample=>sample!==null);
+    return [[day,key==='cover'?value:mean(window)]];
+  });
+});
 document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,metric])=>
   '<button type="button" data-metric="'+key+'" title="'+(metric.source??metric.label)+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
 const timelineTooltip=document.querySelector('#timeline-tooltip');
@@ -572,7 +579,7 @@ function inspectTimeline(chart,event){
   }
   if(!nearest){hideTimelineTooltip();return;}
   const {metric,point}=nearest;
-  const timestamp=chart===deploymentChart?formatDay(point.time)+' · daily mean':
+  const timestamp=chart===deploymentChart?formatDay(point.time)+(metric===timelineMetric.cover?' · reef survey':' · trailing 7-day average'):
     String(point.time).padStart(2,'0')+':00 AST';
   timelineTooltip.textContent=metric.label+' · '+Number(point.value.toFixed(2))+metric.unit+' · '+timestamp;
   timelineTooltip.hidden=false;
