@@ -9,7 +9,7 @@ Waterbase prototype for exploring how a suspended reef Ark could be monitored ov
 Open [Wholome-Reef-Ark.html](Wholome-Reef-Ark.html) in a WebGL-capable browser. The file bundles its rendering library and runs without a build step or internet connection.
 
 - Drag to orbit, and scroll or pinch to zoom.
-- The Looking Glass corner window previews the live reef view and links to [Overview Solutions](https://overview.solutions/).
+- The Looking Glass corner window lets the reef scene show through its transparent openings and links to [Overview Solutions](https://overview.solutions/).
 - Select **Run float cycle** to see the proposed surfacing and recovery sequence.
 - Open **Diagnostics** or select a measurement marker to explore fish observations, reef cover, and water conditions.
 - Switch among **Live**, **Circadian**, and **Annual orbit**. The simulated archive starts on March 15, 2025, and ends December 4, 2025. Gaps represent missing observations.
