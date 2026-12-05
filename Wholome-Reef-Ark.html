@@ -91,7 +91,7 @@
 <small id="water-conditions"></small>
 </section>
 </div>
-<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings are simulated. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
+<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings and growth are simulated. Fish in the scene illustrate the last clip’s MaxN. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
 <button class="label heatspot" id="cover-mark" data-metric="cover">Photoquadrat</button>
@@ -214,32 +214,39 @@ for(let i=0;i<positions.count;i+=3){
   }
 }
 const palette = [0xe99070,0xe5af76,0xb66d94,0xf2cb92,0xac92ce,0x82aa83];
-function coral(base,scale,style){
-  const parent=coverGroups[0];
+const colonies=[];
+function coral(base,scale,style,onArk=false){
+  const parent=new T.Group();
+  parent.position.copy(base);
+  coverGroups[0].add(parent);
+  const index=colonies.length;
+  parent.userData.colony=onArk?'ark':'seabed';
+  colonies.push({parent,onArk,recruitDay:onArk&&index%4!==0?25+(index*29)%260:0});
+  const origin=v(0,0,0);
   const color = palette[Math.floor(random()*palette.length)];
   rounded(0x596f62,base.x,base.y,base.z,.21*scale,.12*scale,.20*scale,coverGroups[3]);
   if(style < .46){
-    const tip = base.clone().add(v(0,.31*scale,0));
-    beam(base,tip,.047*scale,color,parent);
+    const tip = origin.clone().add(v(0,.31*scale,0));
+    beam(origin,tip,.047*scale,color,parent);
     for(let j=0;j<4;j++){
       const angle=j*1.57+random();
       const fork=tip.clone().add(v(Math.cos(angle)*.22*scale,(.07+random()*.23)*scale,Math.sin(angle)*.22*scale));
-      beam(base.clone().lerp(tip,.45+j*.12),fork,.035*scale,color,parent);
+      beam(origin.clone().lerp(tip,.45+j*.12),fork,.035*scale,color,parent);
       const end=fork.clone().add(v(Math.cos(angle)*.09*scale,.14*scale,Math.sin(angle)*.09*scale));
       beam(fork,end,.023*scale,color,parent);
       rounded(color,end.x,end.y,end.z,.027*scale,.04*scale,.027*scale,parent);
     }
   } else {
     for(let j=0;j<4;j++){
-      const x=base.x+(random()-.5)*.38*scale,z=base.z+(random()-.5)*.38*scale;
-      const plate=rounded(color,x,base.y+(.10+j*.072)*scale,z,(.15+random()*.14)*scale,.045*scale,.19*scale,parent);
+      const x=origin.x+(random()-.5)*.38*scale,z=origin.z+(random()-.5)*.38*scale;
+      const plate=rounded(color,x,origin.y+(.10+j*.072)*scale,z,(.15+random()*.14)*scale,.045*scale,.19*scale,parent);
       plate.rotation.z=(random()-.5)*.5;
     }
   }
 }
 for(const p of nodes.values()){
   rounded(0x719b96,p.x,p.y,p.z,.065,.065,.065);
-  if(random()<.85 && p.y>4.1) coral(p,.67+random()*.60,random());
+  if(random()<.85 && p.y>4.1) coral(p,.67+random()*.60,random(),true);
 }
 for(let i=0;i<105;i++){
   const x=(random()-.5)*23,z=(random()-.5)*18;
@@ -289,9 +296,12 @@ for(let i=0;i<3;i++){
   ring.rotation.x=-Math.PI/2; scene.add(ring); signals.push(ring);
 }
 const fish=[];
+const fishColors=[0x719cf8,0xd6db8d,0x61d5b0,0xf1c875];
 for(let i=0;i<43;i++){
   const group=new T.Group(); scene.add(group);
-  const color=[0xf4cc61,0x8bd9d8,0xc3d8b2,0x8caee4,0xee9e67][i%5];
+  const species=i%fishColors.length;
+  const color=fishColors[species];
+  group.userData.fishSpecies=species;
   const size=.55+random()*.9;
   rounded(color,0,0,0,.21,.085,.060,group);
   const tail=mesh(new T.BufferGeometry().setFromPoints([v(-.15,0,0),v(-.31,.09,0),v(-.30,-.085,0)]),color,group,{side:T.DoubleSide});
@@ -299,7 +309,7 @@ for(let i=0;i<43;i++){
   rounded(0x1d3039,.139,.02,.043,.019,.019,.013,group);
   rounded(0x1d3039,.139,.02,-.043,.019,.019,.013,group);
   group.scale.setScalar(size);
-  fish.push({group,tail,angle:random()*6.28, y:1.1+random()*8.3,r:2.5+random()*6.3,speed:(.15+random()*.25)*(i%4===0?-1:1)});
+  fish.push({group,tail,size,species,rank:Math.floor(i/fishColors.length),angle:random()*6.28, y:1.1+random()*8.3,r:2.5+random()*6.3,speed:(.15+random()*.25)*(i%4===0?-1:1)});
 }
 const dust=[];
 for(let i=0;i<520;i++) dust.push(v((random()-.5)*52,random()*waterY,(random()-.5)*45));
@@ -532,7 +542,7 @@ function planktonSample(day){
   };
 }
 function fishCells(counts){
-  const colors=['#719cf8','#d6db8d','#61d5b0','#f1c875'];
+  const colors=fishColors.map(color=>'#'+color.toString(16));
   return taxa.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+', MaxN '+counts[i]+'"><span class="fish-icon" aria-hidden="true" style="--fish:'+colors[i]+'"></span><b>'+counts[i]+'</b></span>').join('');
 }
 function cells(names,values){
@@ -559,10 +569,31 @@ function latestSample(metric,day,hour){
 function sampleTime(sample){
   return formatDay(sample.day).replace(/, \d{4}$/,'')+' '+String(sample.record.hour).padStart(2,'0')+':00';
 }
+function updateReefScene(day,counts,cover){
+  const coralCover=(cover?.[0]??4)/25;
+  for(const {parent,onArk,recruitDay} of colonies){
+    const age=Math.max(0,day-recruitDay);
+    const grown=1-Math.exp(-age/170);
+    parent.visible=day>=recruitDay;
+    parent.scale.setScalar(onArk ? .22+grown*(.64+coralCover*.62) : .78+grown*.24+coralCover*.12);
+  }
+  for(const [category,baseline] of [[1,8],[2,4]]){
+    for(const mesh of coverGroups[category].children){
+      mesh.userData.initialScale??=mesh.scale.clone();
+      mesh.scale.copy(mesh.userData.initialScale).multiplyScalar(Math.sqrt((cover?.[category]??baseline)/baseline));
+    }
+  }
+  const maturity=.72+.32*(1-Math.exp(-day/210));
+  for(const {group,size,species,rank} of fish){
+    group.visible=rank<(counts?.[species]??0);
+    group.scale.setScalar(size*maturity);
+  }
+}
 function updateMetrics(day,hour){
   const fish=latestSample('fish',day,hour);
   const reef=latestSample('cover',day,hour);
   const water=archive[day].water.find(record=>record.hour===hour);
+  updateReefScene(day,fish?.record.counts,reef?.record.points);
   lane('fish',fish?sampleTime(fish)+' · MaxN':'No clip',fishCells(fish?.record.counts??taxa.map(()=> '—')));
   lane('cover',reef?sampleTime(reef):'No survey',
     coverRows(reef?.record.points??coverTypes.map(()=>null),value=>value===null?'—':value*4+'%'));
