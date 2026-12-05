@@ -17,7 +17,7 @@ body{display:grid;grid-template-rows:minmax(220px,1fr) auto;height:100dvh}
 
 header{display:flex;align-items:center;gap:10px}
 .overview-link{position:relative;display:block;flex:none;width:clamp(68px,7.7vw,104px);aspect-ratio:1;pointer-events:auto;border-radius:50%;overflow:hidden}
-.overview-link::before{content:"";position:absolute;inset:0;background:#06222b;mask:var(--logo-art) center / 100% 100% no-repeat;clip-path:circle(48% at 50% 48%)}
+.overview-link::before{content:"";position:absolute;inset:0;background:#06222b;mask:var(--logo-art) center / 100% 100% no-repeat,radial-gradient(circle closest-side,transparent 81%,#000 82%);clip-path:circle(50%)}
 .overview-link:focus-visible{outline:1px solid #d3eeee;outline-offset:3px}
 .github-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:5px;vertical-align:middle;color:#acd4d6;pointer-events:auto;border-radius:6px}
 .project-link{color:inherit;pointer-events:auto;text-decoration-color:#a8e3df80;text-underline-offset:3px}
