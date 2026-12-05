@@ -30,7 +30,7 @@
 #history-chart{width:100%;max-height:210px;display:block;cursor:pointer}
 #history-chart text{fill:#c4e7e4;text-anchor:middle;dominant-baseline:middle;font:11px system-ui}
 #history-chart .dial-center{font-weight:700;fill:#e6fcf5}
-#history-help,#archive-note{margin:3px 0 6px;font-size:11px}
+#history-help,#archive-note,#install-date{margin:3px 0 6px;font-size:11px}
 
 .overview-link{position:fixed;right:25px;bottom:58px;z-index:2;display:block;width:86px;aspect-ratio:1;border:1px solid #9ebdbe88;border-radius:18px;overflow:hidden;box-shadow:0 5px 24px #021014a0}
 .overview-link:hover{border-color:#d3eeee}
@@ -38,6 +38,7 @@
 .overview-link img{display:block;width:100%;height:100%;pointer-events:none}
 @media(min-width:701px){#metrics{max-height:calc(100dvh - 183px)}}
 @media(max-width:700px){.overview-link{top:12px;right:12px;bottom:auto;width:60px;border-radius:13px}header{max-width:calc(100vw - 90px)}}
+#install-date{color:#ff9393;font-weight:650}
 </style>
 <header><small>Waterbase / Puerto Rico</small><h1>Wholome Reef Ark</h1><small>Monitoring concept</small></header>
 <aside><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
@@ -51,6 +52,7 @@
 <label>Date <input id="history-date" type="date" min="2025-01-01" max="2025-12-31" value="2025-07-12"></label>
 <label id="history-hour-row">Hour <input id="history-hour" type="range" min="0" max="23" value="10"><output id="history-hour-value"></output></label>
 <svg id="history-chart" viewBox="0 0 300 224" role="img" aria-label="Circular historical sample plot"></svg>
+<p id="install-date" hidden></p>
 <p id="history-help"></p>
 </section>
 <div id="reading"></div><p id="method"></p>
@@ -311,6 +313,7 @@ const historyHelp=document.querySelector('#history-help');
 const historyChart=document.querySelector('#history-chart');
 const historyModes=[...document.querySelectorAll('[data-history]')];
 const archiveNote=document.querySelector('#archive-note');
+const installDateLabel=document.querySelector('#install-date');
 let historyMode='live';
 const dateParts=()=> (historyDate.value && historyDate.validity?.valid!==false ? historyDate.value : '2025-07-12').split('-').map(Number);
 const dayIndex=(month,day)=>(Date.UTC(historyYear,month,day)-Date.UTC(historyYear,0,1))/86400000;
@@ -392,7 +395,16 @@ function drawHistory(){
   const trace=points.length>1&&(annual||selected==='water')?
     '<polyline points="'+(annual?points:[...points,points[0]]).map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#87ead5" stroke-width="2"/>':'';
   const dots=points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#f6bd74"/>').join('');
-  historyChart.innerHTML=rings+labels+'<line x1="150" y1="112" x2="'+sx+'" y2="'+sy+'" stroke="#c2f9e9" stroke-dasharray="3 4"/>'+trace+dots+
+  const installDate=new Date(Date.UTC(historyYear,0,1+installed));
+  const installMonth=installDate.getUTCMonth();
+  const daysInMonth=dayIndex(installMonth+1,1)-dayIndex(installMonth,1);
+  const installFraction=(installMonth+(installDate.getUTCDate()-1)/daysInMonth)/12;
+  const [ix,iy]=arcPoint(installFraction,87);
+  const installLabel='Install date · '+monthNames[installMonth]+' '+installDate.getUTCDate()+', '+historyYear;
+  const installMark=annual?'<circle cx="'+ix+'" cy="'+iy+'" r="5" fill="#ff7777" stroke="#32161c"><title>'+installLabel+'</title></circle>':'';
+  installDateLabel.hidden=!annual;
+  installDateLabel.textContent=installLabel;
+  historyChart.innerHTML=rings+labels+'<line x1="150" y1="112" x2="'+sx+'" y2="'+sy+'" stroke="#c2f9e9" stroke-dasharray="3 4"/>'+trace+dots+installMark+
     '<text class="dial-center" x="150" y="108">'+(annual?'2025 orbit':'AST')+'</text><text x="150" y="125">'+(annual?monthNames[month]:'24 hours')+'</text>';
   const metricLabel={water:'oxygen',fish:'observed fish taxa',cover:'live coral cover'}[selected];
   historyHelp.textContent=annual
