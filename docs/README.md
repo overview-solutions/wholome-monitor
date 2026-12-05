@@ -4,12 +4,12 @@
 
 [Wholome](https://www.wholome.com/) develops modular reef structures to support whole reef communities. Its [Puerto Rico project](https://www.wholome.com/platforms/puerto-rico-y29kq) describes two midwater ARKs deployed in 2021 and the scientific monitoring carried out there.
 
-| Wholome field monitoring | How the Waterbase viewer relates |
+| Wholome field monitoring | How the demo relates |
 | --- | --- |
 | Grazers and other biodiversity observations around the ARKs | **Fish** demonstrates sample camera observations and visible taxa. |
 | Coral survival, attachment, and habitat complexity | **Reef cover** demonstrates photoquadrat scoring. Tracking survival or attachment would require following individual colonies across surveys. |
 | Water-column chemistry and microbial colonization on ARMS plates | **Water** demonstrates dissolved oxygen and temperature telemetry. Water chemistry sampling and ARMS colonization require separate observations. |
-| Structural integrity under wave stress | The 3D scene illustrates the proposed sensor pod and surfacing float. The wind tunnel paper gives structural background for the Ark, while the monitor and tether loads would need their own evaluation. |
+| Structural integrity under wave stress | The 3D scene illustrates the proposed sensor pod and Peek-a-Buoy surfacing float. The wind tunnel paper gives structural background for the Ark, while the monitor and tether loads would need their own evaluation. |
 
 See [Wholome’s publications index](https://www.wholome.com/publications) for more project research and [Wholome’s SciTech Forum summary](https://www.wholome.com/insights/scitech-forum) for its overview of the wind tunnel study.
 
