@@ -27,14 +27,12 @@ header{display:flex;align-items:center;gap:10px}
 .timeline-layer{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:5px}
 .timeline-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 9px;margin:1px 0;min-height:22px;font-size:9px}
 #timeline-legend{display:flex;flex-wrap:wrap;gap:4px}
-.timeline-legend select{color:inherit;background:#10303a;border:1px solid #39626a;border-radius:4px;font:inherit}
-.timeline-legend label{align-self:center;color:#b9d7d8}
 .timeline-legend button::before{content:"";display:inline-block;width:9px;height:2px;margin-right:4px;vertical-align:middle;background:var(--series)}
 .timeline-legend button{padding:2px 4px;background:transparent;font:inherit}
 .timeline-legend button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
 .timeline{display:flex;flex-direction:column;min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
-.timeline svg{display:block;width:100%;height:clamp(62px,14dvh,120px);flex:none}
+.timeline svg{display:block;width:100%;height:clamp(132px,23dvh,220px);flex:none}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-months{position:relative;height:13px;color:#b9d7d8;font-size:9px;overflow:hidden}
@@ -78,20 +76,18 @@ header{display:flex;align-items:center;gap:10px}
 <div class="timeline-layer" aria-label="Reading timelines">
 <div class="timeline-legend">
 <div id="timeline-legend"></div>
-<label for="sensor-metric">Simulated water sensor</label>
-<select id="sensor-metric"></select>
 </div>
 <section class="timeline" aria-label="Deployment history">
 <strong>Since installation</strong>
 <div class="water-events" id="water-events" aria-label="Simulated water events"></div>
-<svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and selected water metric since installation"></svg>
+<svg id="deployment-chart" viewBox="0 0 180 180" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and all water metrics since installation"></svg>
 <div id="deployment-months" aria-hidden="true"></div>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
 </section>
 <section class="timeline" aria-label="Daily readings">
 <strong>Selected day</strong>
-<svg id="daily-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and selected water metric across the day"></svg>
+<svg id="daily-chart" viewBox="0 0 180 180" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and all water metrics across the day"></svg>
 <input id="daily-hour" type="range" min="0" max="23" aria-label="Hour in Puerto Rico">
 <small id="history-selection" aria-live="polite"></small>
 <small id="water-conditions"></small>
@@ -484,59 +480,50 @@ const waterMetrics={
   salinity:{label:'Practical salinity',unit:'',range:[34,37],source:'Derived from conductivity and temperature, with pressure compensation as needed'},
   orpGradient:{label:'Vertical ORP gradient',unit:' mV/m',range:[0,150],source:'Two ORP probes on the same reference scale, 0.5 m apart. Upper minus lower potential per meter.'}
 };
-const sensorControl=document.querySelector('#sensor-metric');
-sensorControl.innerHTML=Object.entries(waterMetrics).map(([key,metric])=>
-  '<option value="'+key+'">'+metric.label+'</option>').join('');
-sensorControl.value='oxygen';
-sensorControl.onchange=()=>{
-  const key=sensorControl.value;
-  const metric=waterMetrics[key];
-  timelineMetric.water={...waterMetrics.oxygen,...metric,value:record=>record[key]};
-  selectMetric('water');
-};
-document.querySelector('#timeline-legend').innerHTML=Object.entries(timelineMetric).map(([key,metric])=>
-  '<button type="button" data-metric="'+key+'" style="--series:'+metric.color+'">'+(key==='water'?'Water':metric.label)+'</button>').join('');
+const sensorColors=['#84dcff','#ffcb77','#e5a8ff','#e3bb8c','#a9db83','#f5a2c2'];
+Object.entries(waterMetrics).filter(([key])=>key!=='oxygen').forEach(([key,metric],index)=>{
+  timelineMetric[key]={...metric,value:record=>record[key],color:sensorColors[index],gap:[1,1],group:'water'};
+});
+const metricEntries=Object.entries(timelineMetric);
+const samples=(entry,key,metric)=>entry[metric.group??key];
+const history=metricEntries.map(([key,metric])=>archive.flatMap((entry,index)=>{
+  const records=samples(entry,key,metric);
+  return records.length?[[index,mean(records.map(metric.value))]]:[];
+}));
+document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,metric])=>
+  '<button type="button" data-metric="'+key+'" title="'+(metric.source??metric.label)+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
 function plotTimeline(chart,series,maxX,selectedX){
-  const metricEntries=Object.entries(timelineMetric);
   const deployment=chart===deploymentChart;
   const x=index=>timelineX(index,maxX);
-  const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="112" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
+  const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="173" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
   const traces=series.map((points,index)=>{
     const [,metric]=metricEntries[index];
     const [low,high]=metric.range;
-    const baseline=(index+1)*38;
-    const position=value=>baseline-3-30*T.MathUtils.clamp((value-low)/(high-low),0,1);
+    const baseline=(index+1)*19;
+    const position=value=>baseline-2-15*T.MathUtils.clamp((value-low)/(high-low),0,1);
     let last=-Infinity;
     const path=points.map(([time,value])=>{
       const command=time-last>metric.gap[deployment?0:1]?'M':'L';
       last=time;
       return command+x(time).toFixed(2)+' '+position(value).toFixed(2);
     }).join(' ');
-    const dots=deployment?'':points.map(([time,value])=>'<circle cx="'+x(time)+'" cy="'+position(value)+'" r="2" fill="'+metric.color+'"/>').join('');
+    const dots=deployment?'':points.map(([time,value])=>'<circle cx="'+x(time)+'" cy="'+position(value)+'" r="1.4" fill="'+metric.color+'"/>').join('');
     return '<path d="M5 '+baseline+'H175" stroke="#44676e"/><path d="'+path+'" fill="none" stroke="'+metric.color+'" stroke-width="1.25" vector-effect="non-scaling-stroke"><title>'+metric.label+'</title></path>'+dots;
   }).join('');
-  const ticks=deployment?monthTicks.map(({day})=>'<line x1="'+x(day)+'" x2="'+x(day)+'" y1="3" y2="120" stroke="#b9d7d8" opacity=".22" vector-effect="non-scaling-stroke"/>').join(''):'';
-  chart.innerHTML=ticks+bands+traces+'<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="3" y2="115" stroke="#fff3cc"/>'+
-    (deployment?'<circle cx="5" cy="116" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
+  const ticks=deployment?monthTicks.map(({day})=>'<line x1="'+x(day)+'" x2="'+x(day)+'" y1="3" y2="178" stroke="#b9d7d8" opacity=".22" vector-effect="non-scaling-stroke"/>').join(''):'';
+  chart.innerHTML=ticks+bands+traces+'<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="3" y2="178" stroke="#fff3cc"/>'+
+    (deployment?'<circle cx="5" cy="176" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
 }
 function drawHistory(){
   const day=Number(dayControl.value),hour=Number(hourControl.value);
   showWaterConditions(day,hour);
   updateSceneAtTime(day,hour);
   const metric=timelineMetric[selected];
-  const metricEntries=Object.entries(timelineMetric);
-  const waterMetric=timelineMetric.water;
-  sensorControl.title=waterMetric.source;
-  const history=metricEntries.map(([key,series])=>archive.flatMap((entry,index)=>
-    entry[key].length?[[index,mean(entry[key].map(series.value))]]:[]));
-  const daily=metricEntries.map(([key,series])=>archive[day][key].map(record=>[record.hour,series.value(record)]));
+  const daily=metricEntries.map(([key,series])=>samples(archive[day],key,series).map(record=>[record.hour,series.value(record)]));
   plotTimeline(deploymentChart,history,archiveEnd,day);
   plotTimeline(dailyChart,daily,23,hour);
-  const record=archive[day][selected].find(record=>record.hour===hour);
+  const record=samples(archive[day],selected,metric).find(record=>record.hour===hour);
   const reading=record?[hour,metric.value(record)]:null;
-  const waterRecord=archive[day].water.find(entry=>entry.hour===hour);
-  sensorControl.setAttribute('aria-description',waterMetric.source+(waterRecord?
-    ' · '+Number(waterMetric.value(waterRecord).toFixed(2))+waterMetric.unit:' · No reading for selected hour'));
   document.querySelector('#history-selection').textContent=formatDay(day)+' · '+String(hour).padStart(2,'0')+':00 AST · '+
     (reading?metric.label+' '+Number(reading[1].toFixed(2))+metric.unit:'No '+metric.label.toLowerCase()+' reading');
 }
