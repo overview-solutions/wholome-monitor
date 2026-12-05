@@ -23,14 +23,6 @@
 
 #diagnostics summary{cursor:pointer;font-weight:650}
 #diagnostics[open] summary{margin-bottom:8px}
-#history[hidden],#history-hour-row[hidden]{display:none}
-#history{border-top:1px solid #386269;padding-top:8px}
-#history label{font-size:12px;display:flex;align-items:center;gap:8px;margin-bottom:5px}
-#history input{accent-color:#a5f0dc;color-scheme:dark}
-#history-chart{width:100%;max-height:210px;display:block;cursor:pointer}
-#history-chart text{fill:#c4e7e4;text-anchor:middle;dominant-baseline:middle;font:11px system-ui}
-#history-chart .dial-center{font-weight:700;fill:#e6fcf5}
-#history-help,#archive-note,#install-date{margin:3px 0 6px;font-size:11px}
 
 .overview-link{position:fixed;right:25px;bottom:58px;z-index:2;display:block;width:86px;aspect-ratio:1;border:1px solid #9ebdbe88;border-radius:18px;overflow:hidden;box-shadow:0 5px 24px #021014a0}
 .overview-link:hover{border-color:#d3eeee}
@@ -38,7 +30,6 @@
 .overview-link img{display:block;width:100%;height:100%;pointer-events:none}
 @media(min-width:701px){#metrics{max-height:calc(100dvh - 183px)}}
 @media(max-width:700px){.overview-link{top:12px;right:12px;bottom:auto;width:60px;border-radius:13px}header{max-width:calc(100vw - 90px)}}
-#install-date{color:#ff9393;font-weight:650}
 #metrics .cover-row{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;background:transparent;text-align:left}
 #metrics .cover-row:hover,#metrics .cover-row:focus-visible{background:#31575d;outline:1px solid #a5f0dc}
 .github-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:5px;vertical-align:middle;color:#acd4d6;pointer-events:auto;border-radius:6px}
@@ -46,6 +37,26 @@
 .project-link:hover,.project-link:focus-visible{color:#fff}
 .github-link:hover{color:#fff}
 .github-link:focus-visible{outline:2px solid #d3eeee}
+#metrics:has(#diagnostics[open]){width:min(1050px,calc(100vw - 390px))}
+.diagnostic-layout{display:flex;gap:10px;align-items:flex-start}
+ .timeline{flex:0 1 155px;min-width:105px;padding:5px 7px;background:#10303a;border-radius:7px}
+.timeline strong,.current-heading{display:block;font-size:12px;margin:0 0 4px}
+.timeline svg{display:block;width:100%;height:54px}
+.timeline input{width:100%;accent-color:#a5f0dc;margin:2px 0}
+#metrics .timeline small{display:block;font-size:10px;text-transform:none;line-height:1.4}
+#deployment-span{color:#ffa3a3}
+#reading{flex:1;min-width:0}
+#reading .metric-lane{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;margin:0;padding:6px 0;border-top:1px solid #386269}
+#reading .metric-lane>div:first-child{display:grid;gap:3px;align-content:start}
+#reading .metric-lane small{letter-spacing:0;text-transform:none;font-size:10px}
+#reading .lane-cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);gap:4px;margin:0;overflow-x:auto;align-items:stretch}
+#reading .metric-cell,#metrics .cover-row{display:grid;align-content:start;gap:3px;padding:5px;margin:0;background:#143740;border-radius:5px;font-size:11px}
+#reading .metric-cell b,#reading .cover-row b{margin:0;color:#a5f0dc}
+#metrics .cover-row:hover,#metrics .cover-row:focus-visible{background:#31575d}
+.measurement-notes{font-size:11px;margin-top:6px;color:#c1dedf}
+.measurement-notes summary{cursor:pointer}
+@media(max-width:1120px){#metrics{top:108px;right:10px;max-height:48dvh}#metrics:has(#diagnostics[open]){width:calc(100vw - 20px)}}
+@media(max-width:690px){.diagnostic-layout{display:grid;grid-template-columns:1fr 1fr}.timeline{min-width:0}#reading{grid-column:1/-1}#reading .metric-lane{grid-template-columns:62px minmax(0,1fr)}}
 </style>
 <header><small><a class="project-link" href="https://www.wholome.com/platforms/puerto-rico-y29kq" aria-label="Wholome Puerto Rico project">Puerto Rico</a></small><h1>Wholome Reef Ark</h1><small>Peek-a-Buoy prototype</small>
 <a class="github-link" href="https://github.com/overview-solutions/wholome-monitor" aria-label="Wholome Monitor on GitHub" title="View source on GitHub">
@@ -55,19 +66,28 @@
 </a></header>
 <aside><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
 <aside id="metrics">
-<details id="diagnostics"><summary>Diagnostics</summary>
+<details id="diagnostics" open><summary>Diagnostics</summary>
 <small>Simulated feed · no field data</small>
-<nav aria-label="Measurement"><button data-metric="fish">Fish</button><button data-metric="cover">Reef cover</button><button data-metric="water">Water</button></nav>
-<nav aria-label="Time view"><button data-history="live">Live</button><button data-history="daily">Daily</button><button data-history="annual">Annual</button></nav>
-<section id="history" hidden>
-<p id="archive-note"></p>
-<label>Date <input id="history-date" type="date" min="2025-01-01" max="2025-12-31" value="2025-07-12"></label>
-<label id="history-hour-row">Hour <input id="history-hour" type="range" min="0" max="23" value="10"><output id="history-hour-value"></output></label>
-<svg id="history-chart" viewBox="0 0 300 224" role="img" aria-label="Circular historical sample plot"></svg>
-<p id="install-date" hidden></p>
-<p id="history-help"></p>
+<div class="diagnostic-layout">
+<section class="timeline" aria-label="Deployment history">
+<strong>Since installation</strong>
+<svg id="deployment-chart" viewBox="0 0 180 60" role="img" aria-label="Selected metric since installation"></svg>
+<input id="deployment-day" type="range" min="0" aria-label="Date since installation">
+<small id="deployment-span"></small>
 </section>
-<div id="reading"></div><p id="method"></p>
+<section class="timeline" aria-label="Daily readings">
+<strong>Selected day</strong>
+<svg id="daily-chart" viewBox="0 0 180 60" role="img" aria-label="Selected metric across the day"></svg>
+<input id="daily-hour" type="range" min="0" max="23" aria-label="Hour in Puerto Rico">
+<small id="history-selection" aria-live="polite"></small>
+</section>
+<div id="reading"><strong class="current-heading">Current readings</strong>
+<section class="metric-lane"><div><button data-metric="fish">Fish</button><small id="fish-caption"></small></div><div class="lane-cells" id="fish-cells"></div></section>
+<section class="metric-lane"><div><button data-metric="cover">Reef</button><small id="cover-caption"></small></div><div class="lane-cells" id="cover-cells"></div></section>
+<section class="metric-lane"><div><button data-metric="water">Water</button><small id="water-caption"></small></div><div class="lane-cells" id="water-cells"></div></section>
+</div>
+</div>
+<details class="measurement-notes"><summary>Measurement notes</summary><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
@@ -361,169 +381,81 @@ function selectMetric(metric){
   shown='';
   drawHistory();
 }
-const historyYear=2025;
-const installed=73; // March 15
-const archiveEnd=337; // December 4
-const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const historyPanel=document.querySelector('#history');
-const historyDate=document.querySelector('#history-date');
-const historyHour=document.querySelector('#history-hour');
-const historyOutput=document.querySelector('#history-hour-value');
-const historyHelp=document.querySelector('#history-help');
-const historyChart=document.querySelector('#history-chart');
-const historyModes=[...document.querySelectorAll('[data-history]')];
-const archiveNote=document.querySelector('#archive-note');
-const installDateLabel=document.querySelector('#install-date');
-let historyMode='live';
-const dateParts=()=> (historyDate.value && historyDate.validity?.valid!==false ? historyDate.value : '2025-07-12').split('-').map(Number);
-const dayIndex=(month,day)=>(Date.UTC(historyYear,month,day)-Date.UTC(historyYear,0,1))/86400000;
-const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+const installStamp=Date.UTC(2025,2,15);
+const dayMs=86400000;
+const localNow=new Date(Date.now()-4*3600000);
+const todayStamp=Date.UTC(localNow.getUTCFullYear(),localNow.getUTCMonth(),localNow.getUTCDate());
+const archiveEnd=Math.max(0,Math.floor((todayStamp-installStamp)/dayMs));
+const dayControl=document.querySelector('#deployment-day');
+const hourControl=document.querySelector('#daily-hour');
+const deploymentChart=document.querySelector('#deployment-chart');
+const dailyChart=document.querySelector('#daily-chart');
+const dateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const formatDay=day=>dateFormat.format(installStamp+day*dayMs);
+dayControl.max=dayControl.value=String(archiveEnd);
+hourControl.value=String(localNow.getUTCHours());
+document.querySelector('#deployment-span').textContent='Installed '+formatDay(0)+' → Today';
 const fluctuation=(day,hour)=>.5+.5*Math.sin(day*1.792+hour*4.263);
-const archive=Array.from({length:365},(_,day)=>{
-  if(day<installed||day>archiveEnd)return null;
-  const age=day-installed;
+const archive=Array.from({length:archiveEnd+1},(_,day)=>{
+  const age=day;
   const summer=Math.cos((day-235)*2*Math.PI/365);
-  const outage=day>=239&&day<=241;
-  const water=outage?[]:Array.from({length:24},(_,hour)=>{
+  const outage=day>=166&&day<=168;
+  const water=outage?[]:Array.from({length:day===archiveEnd?localNow.getUTCHours()+1:24},(_,hour)=>{
     const diel=Math.cos((hour-16)*Math.PI/12);
     return {hour,oxygen:6.25-.35*summer+.57*diel+.14*Math.sin(day*.36)+.1*(fluctuation(day,hour)-.5),
       temperature:27.7+1.45*summer+.26*diel+.13*Math.cos(day*.23)};
   });
-  const fish=outage||age%11===3?[]:[7,10,13,16,18].map(hour=>{
+  const fish=outage||age%11===3?[]:[7,10,13,16,18].filter(hour=>day!==archiveEnd||hour<=localNow.getUTCHours()).map(hour=>{
     const visibility=4.5+3*fluctuation(day,hour)-.7*summer;
     const counts=taxa.map((_,index)=>{
-      const activity=.9+.9*age/(archiveEnd-installed)+.5*summer+.5*Math.cos((hour-10)*Math.PI/10);
+      const activity=.9+.9*age/Math.max(1,archiveEnd)+.5*summer+.5*Math.cos((hour-10)*Math.PI/10);
       return Math.max(0,Math.floor(activity+3.2*fluctuation(day+index*19,hour)-index*.65-(8-visibility)*.3));
     });
     return {hour,counts,visibility};
   });
-  const cover=age%7===0?(()=>{
-    const coral=Math.round(4+age*.035+.75*Math.sin(day*.12));
-    const turf=Math.round(8+1.25*summer-.012*age);
+  const cover=age%7===0&&(day!==archiveEnd||localNow.getUTCHours()>=11)?(()=>{
+    const coral=Math.round(4+10*(1-Math.exp(-age/235))+.75*Math.sin(day*.12));
+    const turf=Math.round(8+1.25*summer-4*(1-Math.exp(-age/290)));
     const macroalgae=Math.round(4+summer);
     return [{hour:11,points:[coral,turf,macroalgae,25-coral-turf-macroalgae]}];
   })():[];
   return {water,fish,cover};
 });
-const archiveCount=metric=>archive.reduce((sum,day)=>sum+(day?.[metric].length??0),0);
-archiveNote.textContent='Simulated archive · Installed Mar 15 · Through Dec 4, 2025';
-const waterDayLow=records=>records.reduce((low,record)=>record.oxygen<low.oxygen?record:low);
 const richness=record=>record.counts.filter(count=>count>0).length;
-const coverPercent=record=>100*record.points[0]/record.points.reduce((sum,n)=>sum+n,0);
-function dayValue(metric,records){
-  if(metric==='water')return waterDayLow(records).oxygen;
-  return mean(records.map(metric==='fish'?richness:coverPercent));
-}
-const monthly=Object.fromEntries(['water','fish','cover'].map(metric=>[metric,monthNames.map((_,month)=>{
-  const days=archive.slice(dayIndex(month,1),dayIndex(month+1,1)).flatMap(day=>day?.[metric].length?[day[metric]]:[]);
-  const values=days.map(records=>dayValue(metric,records));
-  return values.length?{value:mean(values),days:days.length,count:days.reduce((sum,records)=>sum+records.length,0),
-    temperature:metric==='water'?mean(days.map(records=>mean(records.map(record=>record.temperature)))):null,
-    cover:metric==='cover'?coverTypes.map((_,i)=>mean(days.map(records=>mean(records.map(record=>record.points[i]*4))))):null}:null;
-})]));
-function dialDirection(){
-  return historyMode==='annual'?-1:1;
-}
-function arcPoint(fraction,radius){
-  const angle=Math.PI/2+dialDirection()*fraction*2*Math.PI;
-  return [150+radius*Math.cos(angle),112+radius*Math.sin(angle)];
-}
-function plotRadius(value){
-  if(selected==='water')return 49+(value-4.8)*13;
-  if(selected==='fish')return 49+value*8;
-  return 49+value*.57;
+const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+const timelineMetric={
+  fish:{value:richness,label:'Observed taxa',unit:' taxa'},
+  cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%'},
+  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L'}
+};
+function plotTimeline(chart,points,maxX,selectedX){
+  const values=points.map(([,value])=>value);
+  const lo=Math.min(...values),span=Math.max(.01,Math.max(...values)-lo);
+  const x=index=>5+170*index/Math.max(1,maxX);
+  const y=value=>50-40*(value-lo)/span;
+  chart.innerHTML='<path d="M5 52H175" stroke="#44676e"/>'+
+    points.map(([index,value])=>'<circle cx="'+x(index)+'" cy="'+y(value)+'" r="'+(maxX>24?1.3:2.5)+'" fill="#83dccc"/>').join('')+
+    '<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="4" y2="54" stroke="#fff3cc"/>'+
+    (maxX>24?'<circle cx="5" cy="52" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
 }
 function drawHistory(){
-  const active=historyMode!=='live';
-  historyPanel.hidden=!active;
-  historyModes.forEach(mode=>mode.setAttribute('aria-pressed',String(mode.dataset.history===historyMode)));
-  if(!active)return;
-  const [,monthNumber,day]=dateParts(),month=monthNumber-1,hour=Number(historyHour.value);
-  const annual=historyMode==='annual';
-  document.querySelector('#history-hour-row').hidden=annual;
-  historyOutput.textContent=String(hour).padStart(2,'0')+':00';
-  const divisions=annual?12:24;
-  const labels=Array.from({length:divisions},(_,i)=>{
-    if(!annual&&i%3!==0)return '';
-    const [x,y]=arcPoint(i/divisions,99);
-    return '<text x="'+x+'" y="'+y+'">'+(annual?monthNames[i]:String(i).padStart(2,'0'))+'</text>';
-  }).join('');
-  const rings=[49,64,82].map(r=>'<circle cx="150" cy="112" r="'+r+'" fill="none" stroke="#386269"/>').join('');
-  const [sx,sy]=arcPoint(annual?month/12:hour/24,87);
-  const records=archive[dayIndex(month,day)]?.[selected]??[];
-  const points=annual ? monthly[selected].flatMap((summary,i)=>summary?[arcPoint(i/12,plotRadius(summary.value))]:[]) :
-    records.map(record=>arcPoint(record.hour/24,plotRadius(selected==='water'?record.oxygen:selected==='fish'?richness(record):coverPercent(record))));
-  const trace=points.length>1&&(annual||selected==='water')?
-    '<polyline points="'+(annual?points:[...points,points[0]]).map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#87ead5" stroke-width="2"/>':'';
-  const dots=points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#f6bd74"/>').join('');
-  const installDate=new Date(Date.UTC(historyYear,0,1+installed));
-  const installMonth=installDate.getUTCMonth();
-  const daysInMonth=dayIndex(installMonth+1,1)-dayIndex(installMonth,1);
-  const installFraction=(installMonth+(installDate.getUTCDate()-1)/daysInMonth)/12;
-  const [ix,iy]=arcPoint(installFraction,87);
-  const installLabel='Install date · '+monthNames[installMonth]+' '+installDate.getUTCDate()+', '+historyYear;
-  const installMark=annual?'<circle cx="'+ix+'" cy="'+iy+'" r="5" fill="#ff7777" stroke="#32161c"><title>'+installLabel+'</title></circle>':'';
-  installDateLabel.hidden=!annual;
-  installDateLabel.textContent=installLabel;
-  historyChart.innerHTML=rings+labels+'<line x1="150" y1="112" x2="'+sx+'" y2="'+sy+'" stroke="#c2f9e9" stroke-dasharray="3 4"/>'+trace+dots+installMark+
-    '<text class="dial-center" x="150" y="108">'+(annual?'2025 orbit':'AST')+'</text><text x="150" y="125">'+(annual?monthNames[month]:'24 hours')+'</text>';
-  const metricLabel={water:'oxygen',fish:'observed fish taxa',cover:'live coral cover'}[selected];
-  historyHelp.textContent=annual
-    ? (selected==='water'?'Monthly mean of recorded daily oxygen lows. ': 'Monthly mean '+metricLabel+' across sampled days. ')+'Farther out means higher. Archive: '+archiveCount(selected).toLocaleString()+' records.'
-    : 'Each dot is a record. Farther out means higher '+metricLabel+'.';
+  const day=Number(dayControl.value),hour=Number(hourControl.value);
+  const metric=timelineMetric[selected];
+  const points=archive.flatMap((entry,index)=>entry[selected].length?[[index,mean(entry[selected].map(metric.value))]]:[]);
+  const daily=archive[day][selected].map(record=>[record.hour,metric.value(record)]);
+  plotTimeline(deploymentChart,points,archiveEnd,day);
+  plotTimeline(dailyChart,daily,23,hour);
+  const reading=daily.find(([h])=>h===hour);
+  document.querySelector('#history-selection').textContent=formatDay(day)+' · '+String(hour).padStart(2,'0')+':00 AST · '+
+    (reading?metric.label+' '+Number(reading[1].toFixed(2))+metric.unit:'No '+metric.label.toLowerCase()+' reading');
 }
-historyModes.forEach(button=>button.onclick=()=>{
-  historyMode=button.dataset.history;
-  shown='';
-  drawHistory();
-});
-historyDate.oninput=historyHour.oninput=()=>{shown='';drawHistory();};
-historyChart.onclick=event=>{
-  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(historyChart.getScreenCTM().inverse());
-  const angle=Math.atan2(point.y-112,point.x-150);
-  const turn=(1+dialDirection()*(angle-Math.PI/2)/(2*Math.PI))%1;
-  if(historyMode==='annual'){
-    const month=Math.round(turn*12)%12;
-    historyDate.value=historyYear+'-'+String(month+1).padStart(2,'0')+'-15';
-  }else{
-    historyHour.value=Math.round(turn*24)%24;
-  }
-  shown='';
-  drawHistory();
-};
-function renderArchivedReading(){
-  const [,monthNumber,day]=dateParts(),month=monthNumber-1,hour=Number(historyHour.value);
-  const dayNumber=dayIndex(month,day);
-  const annual=historyMode==='annual';
-  const label=monthNames[month]+(annual?'':' '+day)+', '+historyYear;
-  const records=archive[dayNumber]?.[selected]??[];
-  const summary=monthly[selected][month];
-  const record=records.find(record=>record.hour===hour);
-  gridPoints.forEach(point=>{point.visible=!annual&&selected==='cover'&&!!record;});
-  if(annual&&summary){
-    const headline=selected==='water'?summary.value.toFixed(2)+' mg/L mean daily oxygen low':
-      selected==='fish'?summary.value.toFixed(1)+' fish taxa per clip (daily means)':
-      summary.value.toFixed(1)+'% mean live hard coral cover';
-    reading.innerHTML='<small>'+label+'</small><strong>'+headline+'</strong><div>'+summary.days+' sampled days <b>'+summary.count+' records</b></div>'+
-      (selected==='water'?'<div>Mean water temperature <b>'+summary.temperature.toFixed(1)+' °C</b></div>':selected==='cover'?coverRows(summary.cover,value=>value.toFixed(1)+'%'):'');
-  }else if(annual||!record){
-    let reason='No '+(selected==='water'?'probe reading':'survey recorded')+' at this hour.';
-    if(annual)reason=month<2?'Before installation.':'After the archive ends.';
-    else if(dayNumber<installed)reason='Before installation on March 15.';
-    else if(dayNumber>archiveEnd)reason='After the archive ends on December 4.';
-    else if(dayNumber>=239&&dayNumber<=241&&selected!=='cover')reason='Simulated station outage.';
-    else if(records.length)reason='Recorded at '+records.map(entry=>String(entry.hour).padStart(2,'0')+':00').join(', ')+' AST.';
-    reading.innerHTML='<small>'+label+'</small><strong>No record for this selection</strong><div>'+reason+'</div>';
-  }else if(selected==='water'){
-    reading.innerHTML='<small>'+label+' · '+String(hour).padStart(2,'0')+':00 AST</small><strong>'+record.oxygen.toFixed(2)+' mg/L dissolved oxygen</strong><div>Water temperature <b>'+record.temperature.toFixed(1)+' °C</b></div>';
-  }else if(selected==='fish'){
-    reading.innerHTML='<small>'+label+' · '+String(hour).padStart(2,'0')+':00 AST · 10 min · '+record.visibility.toFixed(1)+' m visibility</small><strong>'+richness(record)+' fish taxa observed</strong>'+
-      taxa.map((name,i)=>record.counts[i]?'<div>'+name+' <b>MaxN '+record.counts[i]+'</b></div>':'').join('');
-  }else{
-    paintQuadrat(record.points);
-    reading.innerHTML='<small>'+label+' · 11:00 AST · 25 scored points</small><strong>'+coverPercent(record).toFixed(0)+'% live hard coral</strong>'+
-      coverRows(record.points,value=>value+'/25');
-  }
+dayControl.oninput=hourControl.oninput=drawHistory;
+for(const [chart,control] of [[deploymentChart,dayControl],[dailyChart,hourControl]]){
+  chart.onclick=event=>{
+    const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
+    control.value=String(Math.round(T.MathUtils.clamp((point.x-5)/170,0,1)*Number(control.max)));
+    drawHistory();
+  };
 }
 const diagnostics=document.querySelector('#diagnostics');
 diagnostics.addEventListener('toggle',()=>{if(!diagnostics.open)highlightCover(-1);});
@@ -540,36 +472,51 @@ function paintQuadrat(points){
   });
   updatePointHighlights();
 }
+const planktonGroups=['Diatoms','Dinoflagellates','Other flagellates'];
+function planktonSample(day){
+  const season=.5+.5*Math.cos((day-235)*2*Math.PI/365);
+  return {
+    groups:[Math.round(1800+4300*season+950*fluctuation(day,2)),Math.round(700+1700*fluctuation(day,5)),day%3===0?0:Math.round(550+1400*fluctuation(day,8))],
+    chlorophyll:.20+.31*season+.14*fluctuation(day,11)
+  };
+}
+const latestPlanktonDay=archive.findLastIndex(record=>record.cover.length>0);
+const latestPlankton=latestPlanktonDay>=0?planktonSample(latestPlanktonDay):null;
+
+function cells(names,values){
+  return names.map((name,i)=>'<div class="metric-cell"><span>'+name+'</span><b>'+values[i]+'</b></div>').join('');
+}
+function lane(metric,caption,content){
+  const label=document.querySelector('#'+metric+'-caption');
+  const row=document.querySelector('#'+metric+'-cells');
+  if(label.textContent!==caption)label.textContent=caption;
+  if(row.dataset.rendered!==content){
+    if(metric==='cover')highlightCover(-1);
+    row.innerHTML=content;
+    row.dataset.rendered=content;
+  }
+}
 function updateMetrics(seconds){
-  if(historyMode!=='live'){
-    const key=[historyMode,selected,historyDate.value,historyHour.value].join('/');
-    if(key!==shown){shown=key;highlightCover(-1);renderArchivedReading();}
-    return;
-  }
-  gridPoints.forEach(point=>{point.visible=selected==='cover';});
-  const sample=Math.floor(seconds/3);
-  const clipIndex=Math.floor(seconds/15)%clips.length;
-  const surveyIndex=Math.floor(seconds/33)%surveys.length;
-  const key=selected+(selected==='fish'?clipIndex:selected==='cover'?surveyIndex:sample);
+
+  const sample=Math.floor(seconds/3),clipIndex=Math.floor(seconds/15),surveyIndex=Math.floor(seconds/33);
+  const key=[selected,sample,clipIndex,surveyIndex].join('/');
   if(key===shown)return;
-  highlightCover(-1);
   shown=key;
-  if(selected==='fish'){
-    const {counts,visibility}=clips[clipIndex];
-    const richness=counts.filter(count=>count>0).length;
-    reading.innerHTML='<small>Reviewed clip '+(clipIndex+1)+' · 10 min · '+visibility+' m visibility</small><strong>'+richness+' fish taxa observed</strong>'+
-      taxa.map((name,i)=>counts[i]?'<div>'+name+' <b>MaxN '+counts[i]+'</b></div>':'').join('');
-  } else if(selected==='cover'){
-    const points=surveys[surveyIndex];
-    const total=points.reduce((sum,n)=>sum+n,0);
-    paintQuadrat(points);
-    reading.innerHTML='<small>Photo survey '+(surveyIndex+1)+' · '+total+' scored points</small><strong>'+Math.round(100*points[0]/total)+'% live hard coral</strong>'+
-      coverRows(points,value=>value+'/'+total);
-  } else {
-    const oxygen=(6.27+.23*Math.sin(sample*.66)).toFixed(2);
-    const temperature=(27.8+.16*Math.sin(sample*.19)).toFixed(1);
-    reading.innerHTML='<small>Optical probe · sample '+(sample+1)+'</small><strong>'+oxygen+' mg/L dissolved oxygen</strong><div>Water temperature <b>'+temperature+' °C</b></div>';
-  }
+  const fish=clips[clipIndex%clips.length];
+  const cover=surveys[surveyIndex%surveys.length];
+  lane('fish',richness(fish)+' taxa · MaxN',cells(taxa,fish.counts));
+  lane('cover','25 scored points',coverRows(cover,value=>value*4+'%'));
+  gridPoints.forEach(point=>{point.visible=selected==='cover';});
+  paintQuadrat(cover);
+
+  const plankton=latestPlankton;
+  const oxygen=6.27+.23*Math.sin(sample*.66),temperature=27.8+.16*Math.sin(sample*.19);
+  lane('water',plankton?'Lab · '+formatDay(latestPlanktonDay):'Probe only',cells(
+    ['Dissolved O₂','Temperature',...planktonGroups,'Detected groups','Chlorophyll-a'],
+    [oxygen.toFixed(2)+' mg/L',temperature.toFixed(1)+' °C',
+      ...planktonGroups.map((_,i)=>plankton?plankton.groups[i].toLocaleString()+' cells/L':'—'),
+      plankton?plankton.groups.filter(count=>count>0).length:'—',
+      plankton?plankton.chlorophyll.toFixed(2)+' µg/L':'—']));
 }
 
 const phase=document.querySelector('#phase'), detail=document.querySelector('#detail'), button=document.querySelector('#run');
