@@ -58,6 +58,9 @@
 .measurement-notes summary{cursor:pointer}
 @media(max-width:1120px){#metrics{top:108px;right:10px;width:min(550px,calc(100vw - 20px))}}
 @media(max-width:690px){#reading .metric-lane{grid-template-columns:60px minmax(0,1fr)}header{top:12px}}
+#metrics .water-events{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:3px}
+#metrics .water-events button{padding:1px 4px;font-size:9px;background:#183c45;border-left:2px solid var(--event-color)}
+#metrics .water-events button[aria-pressed="true"]{background:#31575d;color:#fff}
 </style>
 <header><small><a class="project-link" href="https://www.wholome.com/platforms/puerto-rico-y29kq" aria-label="Wholome Puerto Rico project">Puerto Rico</a></small><h1>Wholome Reef Ark</h1><small>Peek-a-Buoy prototype</small>
 <a class="github-link" href="https://github.com/overview-solutions/wholome-monitor" aria-label="Wholome Monitor on GitHub" title="View source on GitHub">
@@ -78,12 +81,14 @@
 <svg id="deployment-chart" viewBox="0 0 180 60" preserveAspectRatio="none" role="img" aria-label="Selected metric since installation"></svg>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
+<div class="water-events" id="water-events" aria-label="Simulated water events"></div>
 </section>
 <section class="timeline" aria-label="Daily readings">
 <strong>Selected day</strong>
 <svg id="daily-chart" viewBox="0 0 180 60" preserveAspectRatio="none" role="img" aria-label="Selected metric across the day"></svg>
 <input id="daily-hour" type="range" min="0" max="23" aria-label="Hour in Puerto Rico">
 <small id="history-selection" aria-live="polite"></small>
+<small id="water-conditions"></small>
 </section>
 </div>
 <details class="measurement-notes"><summary>Measurement notes</summary><p>Readings are simulated.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
@@ -162,7 +167,8 @@ const beam = (a,b,r,color,parent) => {
   return object;
 };
 const v = (x,y,z) => new T.Vector3(x,y,z);
-scene.add(new T.HemisphereLight(0xb9fff4,0x426a78,2.45));
+const ambientLight=new T.HemisphereLight(0xb9fff4,0x426a78,2.45);
+scene.add(ambientLight);
 const sun = new T.DirectionalLight(0xfff0c5,2);
 sun.position.set(-5,13,4); scene.add(sun);
 let seed = 234;
@@ -395,6 +401,54 @@ dayControl.max=dayControl.value=String(archiveEnd);
 hourControl.value=String(localNow.getUTCHours());
 document.querySelector('#deployment-span').textContent='Installed '+formatDay(0)+' → Today';
 const fluctuation=(day,hour)=>.5+.5*Math.sin(day*1.792+hour*4.263);
+// Illustrative scenarios. Durations and optical effects are not field observations.
+const waterEvents=[
+  {name:'Algae bloom',start:132,end:151,color:'#8abf65',fog:.060,light:.78},
+  {name:'Sediment plume',start:292,end:302,color:'#9b8469',fog:.077,light:.65},
+  {name:'Oil spill',start:461,end:472,color:'#716473',fog:.041,light:.49}
+];
+const eventControls=document.querySelector('#water-events');
+const availableEvents=waterEvents.filter(event=>event.end<=archiveEnd);
+eventControls.innerHTML=availableEvents.map((event,i)=>'<button type="button" data-event="'+i+'" style="--event-color:'+event.color+'">'+event.name+'</button>').join('');
+const eventButtons=[...eventControls.querySelectorAll('button')];
+eventButtons.forEach((button,i)=>{
+  button.onclick=()=>{
+    const event=availableEvents[i];
+    dayControl.value=String(Math.round((event.start+event.end)/2));
+    hourControl.value='12';
+    drawHistory();
+  };
+});
+const eventOn=day=>availableEvents.find(event=>day>=event.start&&day<=event.end);
+const eventStrength=(day,event)=>event?T.MathUtils.clamp(Math.min(day-event.start+1,event.end-day+1)/3,0,1):0;
+function showWaterConditions(day,hour){
+  const stamp=new Date(installStamp+day*dayMs);
+  const yearDay=(stamp-Date.UTC(stamp.getUTCFullYear(),0,1))/dayMs+1;
+  const radians=Math.PI/180;
+  const latitude=18.1*radians;
+  const declination=23.44*radians*Math.sin(2*Math.PI*(yearDay-81)/365.24);
+  const seasonalAngle=2*Math.PI*(yearDay-81)/364;
+  const equationMinutes=9.87*Math.sin(2*seasonalAngle)-7.53*Math.cos(seasonalAngle)-1.5*Math.sin(seasonalAngle);
+  const solarHour=hour+(-65.45+60)/15+equationMinutes/60;
+  const angle=(solarHour-12)*15*radians;
+  const elevation=Math.asin(Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*Math.cos(declination)*Math.cos(angle));
+  const daylight=Math.max(0,Math.sin(elevation));
+  const twilight=T.MathUtils.smoothstep(elevation/radians,-12,2);
+  const event=eventOn(day);
+  const strength=eventStrength(day,event);
+  const lightTransmission=event?T.MathUtils.lerp(1,event.light,strength):1;
+  const relativeLight=daylight*lightTransmission;
+  const baseColor=new T.Color(0x020b1a).lerp(new T.Color(0x17576b),twilight*(.48+.52*daylight));
+  if(event)baseColor.lerp(new T.Color(event.color).multiplyScalar(.12+.50*twilight),strength*.64);
+  scene.background.copy(baseColor);
+  scene.fog.color.copy(baseColor);
+  scene.fog.density=.033+(event?event.fog*strength:0);
+  ambientLight.intensity=.20+(twilight*.56+1.7*daylight)*lightTransmission;
+  sun.intensity=2.2*relativeLight;
+  sun.position.set(-Math.sin(angle)*13,Math.max(.5,daylight*13),4);
+  eventButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(availableEvents[i]===event)));
+  document.querySelector('#water-conditions').textContent=(daylight?'Sun '+Math.round(elevation/radians)+'° · ':'Night · ')+'Relative light '+Math.round(relativeLight*100)+'%'+(event?' · Simulated '+event.name.toLowerCase():'');
+}
 const archive=Array.from({length:archiveEnd+1},(_,day)=>{
   const age=day;
   const summer=Math.cos((day-235)*2*Math.PI/365);
@@ -405,7 +459,7 @@ const archive=Array.from({length:archiveEnd+1},(_,day)=>{
       temperature:27.7+1.45*summer+.26*diel+.13*Math.cos(day*.23)};
   });
   const fish=outage||age%11===3?[]:[7,10,13,16,18].filter(hour=>day!==archiveEnd||hour<=localNow.getUTCHours()).map(hour=>{
-    const visibility=4.5+3*fluctuation(day,hour)-.7*summer;
+    const visibility=Math.max(1,4.5+3*fluctuation(day,hour)-.7*summer-3*eventStrength(day,eventOn(day)));
     const counts=taxa.map((_,index)=>{
       const activity=.9+.9*age/Math.max(1,archiveEnd)+.5*summer+.5*Math.cos((hour-10)*Math.PI/10);
       return Math.max(0,Math.floor(activity+3.2*fluctuation(day+index*19,hour)-index*.65-(8-visibility)*.3));
@@ -432,13 +486,15 @@ function plotTimeline(chart,points,maxX,selectedX){
   const lo=Math.min(...values),span=Math.max(.01,Math.max(...values)-lo);
   const x=index=>5+170*index/Math.max(1,maxX);
   const y=value=>50-40*(value-lo)/span;
-  chart.innerHTML='<path d="M5 52H175" stroke="#44676e"/>'+
+  const bands=chart===deploymentChart?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="7" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="45" fill="'+event.color+'" opacity=".45"><title>Simulated '+event.name+'</title></rect>').join(''):'';
+  chart.innerHTML=bands+'<path d="M5 52H175" stroke="#44676e"/>'+
     points.map(([index,value])=>'<circle cx="'+x(index)+'" cy="'+y(value)+'" r="'+(maxX>24?1.3:2.5)+'" fill="#83dccc"/>').join('')+
     '<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="4" y2="54" stroke="#fff3cc"/>'+
     (maxX>24?'<circle cx="5" cy="52" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
 }
 function drawHistory(){
   const day=Number(dayControl.value),hour=Number(hourControl.value);
+  showWaterConditions(day,hour);
   const metric=timelineMetric[selected];
   const points=archive.flatMap((entry,index)=>entry[selected].length?[[index,mean(entry[selected].map(metric.value))]]:[]);
   const daily=archive[day][selected].map(record=>[record.hour,metric.value(record)]);
