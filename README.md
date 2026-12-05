@@ -1,8 +1,6 @@
 # Wholome Monitor
 
-Rough concept of a biodiversity monitor attachment for the Wholome artificial reef system.
-
-Waterbase prototype for exploring how a suspended reef Ark could be monitored over time. The 3D scene illustrates an Ark, a sensor pod, and a tethered telemetry float. All readings and archive dates are simulated.
+Waterbase prototype for exploring how a suspended reef Ark could be monitored over time. The scene takes its setting from [Wholome’s Puerto Rico project](https://www.wholome.com/platforms/puerto-rico-y29kq), where two midwater ARKs were deployed in 2021. The 3D viewer illustrates an Ark, a sensor pod, and a proposed tethered telemetry float. All demo readings and archive dates are simulated.
 
 ## Open the demo
 
@@ -18,7 +16,7 @@ The buoy, camera, and sampling workflows are design concepts. The viewer has no 
 
 ## Research
 
-See [docs](docs/README.md) for the Vieques studies and hydrodynamic testing paper.
+See the [research notes](docs/README.md) for how the demo’s fish, reef cover, and water views relate to Wholome’s field monitoring. Start with the [Wholome homepage](https://www.wholome.com/) for the restoration program and the [publications index](https://www.wholome.com/publications) for its research.
 
 The viewer bundles Three.js r160 under the MIT license. See [Third-party licenses](THIRD-PARTY-LICENSES.txt).
 
