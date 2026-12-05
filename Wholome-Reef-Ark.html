@@ -405,7 +405,8 @@ const fluctuation=(day,hour)=>.5+.5*Math.sin(day*1.792+hour*4.263);
 const waterEvents=[
   {name:'Algae bloom',start:132,end:151,color:'#8abf65',fog:.060,light:.78},
   {name:'Sediment plume',start:292,end:302,color:'#9b8469',fog:.077,light:.65},
-  {name:'Oil spill',start:461,end:472,color:'#716473',fog:.041,light:.49}
+  {name:'Oil spill',start:461,end:472,color:'#716473',fog:.041,light:.49},
+  {name:'Storm',start:504,end:509,color:'#7892ad',fog:.034,light:1}
 ];
 const eventControls=document.querySelector('#water-events');
 const availableEvents=waterEvents.filter(event=>event.end<=archiveEnd);
@@ -421,6 +422,10 @@ eventButtons.forEach((button,i)=>{
 });
 const eventOn=day=>availableEvents.find(event=>day>=event.start&&day<=event.end);
 const eventStrength=(day,event)=>event?T.MathUtils.clamp(Math.min(day-event.start+1,event.end-day+1)/3,0,1):0;
+function cloudCover(day,hour,event){
+  const background=.08+.47*fluctuation(day,0)+.17*Math.max(0,Math.sin((hour-8)*Math.PI/14));
+  return event?.name==='Storm'?T.MathUtils.lerp(background,.98,eventStrength(day,event)):background;
+}
 function showWaterConditions(day,hour){
   const stamp=new Date(installStamp+day*dayMs);
   const yearDay=(stamp-Date.UTC(stamp.getUTCFullYear(),0,1))/dayMs+1;
@@ -436,9 +441,12 @@ function showWaterConditions(day,hour){
   const twilight=T.MathUtils.smoothstep(elevation/radians,-12,2);
   const event=eventOn(day);
   const strength=eventStrength(day,event);
-  const lightTransmission=event?T.MathUtils.lerp(1,event.light,strength):1;
+  const clouds=cloudCover(day,hour,event);
+  const cloudTransmission=1-.78*clouds;
+  const lightTransmission=cloudTransmission*(event?T.MathUtils.lerp(1,event.light,strength):1);
   const relativeLight=daylight*lightTransmission;
   const baseColor=new T.Color(0x020b1a).lerp(new T.Color(0x17576b),twilight*(.48+.52*daylight));
+  baseColor.lerp(new T.Color(0x30475c),clouds*.28*twilight).multiplyScalar(.45+.55*cloudTransmission);
   if(event)baseColor.lerp(new T.Color(event.color).multiplyScalar(.12+.50*twilight),strength*.64);
   scene.background.copy(baseColor);
   scene.fog.color.copy(baseColor);
@@ -447,7 +455,7 @@ function showWaterConditions(day,hour){
   sun.intensity=2.2*relativeLight;
   sun.position.set(-Math.sin(angle)*13,Math.max(.5,daylight*13),4);
   eventButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(availableEvents[i]===event)));
-  document.querySelector('#water-conditions').textContent=(daylight?'Sun '+Math.round(elevation/radians)+'° · ':'Night · ')+'Relative light '+Math.round(relativeLight*100)+'%'+(event?' · Simulated '+event.name.toLowerCase():'');
+  document.querySelector('#water-conditions').textContent=(daylight?'Sun '+Math.round(elevation/radians)+'° · ':'Night · ')+'Cloud '+Math.round(clouds*100)+'% · Relative light '+Math.round(relativeLight*100)+'%'+(event?' · Simulated '+event.name.toLowerCase():'');
 }
 const archive=Array.from({length:archiveEnd+1},(_,day)=>{
   const age=day;
