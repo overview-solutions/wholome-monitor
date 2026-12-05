@@ -12,7 +12,7 @@ Open [Wholome-Reef-Ark.html](Wholome-Reef-Ark.html) in a WebGL-capable browser. 
 - The Looking Glass corner window lets the reef scene show through its transparent openings and links to [Overview Solutions](https://overview.solutions/).
 - Select **Run float cycle** to see the proposed surfacing and recovery sequence.
 - Open **Diagnostics** or select a measurement marker to explore fish observations, reef cover, and water conditions.
-- Switch among **Live**, **Circadian**, and **Annual orbit**. The simulated archive starts on March 15, 2025, and ends December 4, 2025. Gaps represent missing observations.
+- Switch among **Live**, **Daily**, and **Annual**. The simulated archive starts on March 15, 2025, and ends December 4, 2025. Gaps represent missing observations.
 
 The buoy, camera, and sampling workflows are design concepts. The viewer has no live instrument connection.
 
