@@ -6,56 +6,44 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefbfa;background:#09212a;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}header,aside,footer{position:absolute;z-index:1}header{top:26px;left:30px;pointer-events:none}h1{font:600 clamp(26px,4vw,48px) Georgia,serif;margin:6px 0}small{color:#a8e3df;letter-spacing:.13em;text-transform:uppercase}aside{bottom:26px;left:30px;width:min(345px,calc(100vw - 60px));padding:18px;background:#06222be8;border:1px solid #75c5c455;border-radius:16px}strong{font-size:17px}p{margin:8px 0 14px;color:#c1dedf;line-height:1.45}button{cursor:pointer;color:#082b30;background:#a5f0dc;border:0;padding:9px 13px;border-radius:8px;font:600 14px system-ui}button+button{margin-left:7px;background:#234950;color:white}footer{right:30px;bottom:26px;color:#c5e6e7;pointer-events:none;text-shadow:0 1px 3px #10252b}.label{position:absolute;pointer-events:none;transform:translateY(-50%);padding:4px 8px;background:#082833e8;border-left:2px solid #ace9dc;white-space:nowrap;font-size:12px;color:#e4fbf4}@media(max-width:700px){header,aside{left:14px}aside{bottom:14px;width:min(340px,calc(100vw - 28px))}footer{display:none}.label{font-size:10px}}
 
-#metrics{top:26px;right:25px;bottom:auto;left:auto;width:max-content;padding:15px;background:#06222bef}
-#metrics:has(#diagnostics[open]){width:min(315px,calc(100vw - 28px))}
-#metrics small,.metric-note{letter-spacing:.045em;font-size:11px}
-#metrics nav{display:flex;gap:5px;margin:9px 0 12px}
-#metrics button{margin:0;padding:6px 8px;font-size:12px;background:#234950;color:white}
-#metrics button[aria-pressed="true"]{background:#a5f0dc;color:#082b30}
-#reading strong{display:block;margin:4px 0 8px}
-#reading div{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}
-#reading b{margin-left:auto}
-#reading i{width:8px;height:8px;border-radius:50%}
-#method{font-size:12px;margin:9px 0 0}
+#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(740px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
+#metrics button{margin:0;color:inherit}
+#method{font-size:11px;margin:6px 0 0}
 .heatspot{pointer-events:auto;color:#e4fbf4;font-weight:600;border-radius:3px}
 .heatspot:focus-visible{outline:2px solid #fff}
-@media(max-width:700px){#metrics{top:112px;right:10px;padding:9px}#metrics:has(#diagnostics[open]){width:min(245px,calc(100vw - 20px))}#metrics nav{margin:5px 0}#method{font-size:11px}#metrics .metric-note{display:block}header{top:12px}}
-
-#diagnostics summary{cursor:pointer;font-weight:650}
-#diagnostics[open] summary{margin-bottom:8px}
 
 .overview-link{position:fixed;right:25px;bottom:58px;z-index:2;display:block;width:86px;aspect-ratio:1;border:1px solid #9ebdbe88;border-radius:18px;overflow:hidden;box-shadow:0 5px 24px #021014a0}
 .overview-link:hover{border-color:#d3eeee}
 .overview-link:focus-visible{outline:2px solid #d3eeee;outline-offset:4px}
 .overview-link img{display:block;width:100%;height:100%;pointer-events:none}
 @media(max-width:700px){.overview-link{top:12px;right:12px;bottom:auto;width:60px;border-radius:13px}header{max-width:calc(100vw - 90px)}}
-#metrics .cover-row{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;background:transparent;text-align:left}
-#metrics .cover-row:hover,#metrics .cover-row:focus-visible{background:#31575d;outline:1px solid #a5f0dc}
 .github-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:5px;vertical-align:middle;color:#acd4d6;pointer-events:auto;border-radius:6px}
 .project-link{color:inherit;pointer-events:auto;text-decoration-color:#a8e3df80;text-underline-offset:3px}
 .project-link:hover,.project-link:focus-visible{color:#fff}
 .github-link:hover{color:#fff}
 .github-link:focus-visible{outline:2px solid #d3eeee}
-#metrics:has(#diagnostics[open]){width:min(1050px,calc(100vw - 390px))}
-.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
-.timeline{min-width:0;padding:5px 7px;background:#10303a;border-radius:7px}
-.timeline strong,.current-heading{display:block;font-size:12px;margin:0 0 4px}
-.timeline svg{display:block;width:100%;height:54px}
-.timeline input{width:100%;accent-color:#a5f0dc;margin:2px 0}
-#metrics .timeline small{display:block;font-size:10px;text-transform:none;line-height:1.4}
+#reading .metric-lane{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;align-items:center;padding:4px 0}
+#reading .metric-lane + .metric-lane{border-top:1px solid #39626a65}
+.metric-lane small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
+#metrics [data-metric]{padding:1px 4px;background:none;font-size:12px}
+#metrics [data-metric][aria-pressed="true"]{color:#a5f0dc;text-decoration:underline;text-underline-offset:3px}
+#reading .lane-cells{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
+#reading .metric-cell,#metrics .cover-row{display:inline-flex;align-items:center;gap:4px;padding:1px 0;background:none;font-size:11px;line-height:1.25}
+#reading .metric-cell b,#reading .cover-row b{color:#a5f0dc;white-space:nowrap}
+#reading i{flex:none;width:6px;height:6px;border-radius:50%}
+#metrics .cover-row:hover,#metrics .cover-row:focus-visible{text-decoration:underline;outline-offset:2px}
+.fish-count{color:#8ddbd0;letter-spacing:1px;font-size:8px}
+.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.timeline{min-width:0;padding:4px 6px;background:#10303a;border-radius:6px}
+.timeline strong{display:block;font-size:11px}
+.timeline svg{display:block;width:100%;height:35px}
+.timeline input{width:100%;accent-color:#a5f0dc;margin:0}
+#metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-span{color:#ffa3a3}
-#reading{flex:1;min-width:0}
-#reading .metric-lane{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;margin:0;padding:6px 0;border-top:1px solid #386269}
-#reading .metric-lane>div:first-child{display:grid;gap:3px;align-content:start}
-#reading .metric-lane small{letter-spacing:0;text-transform:none;font-size:10px}
-#reading .lane-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;margin:0;align-items:stretch}
-#reading .metric-cell,#metrics .cover-row{display:grid;align-content:start;gap:3px;padding:5px;margin:0;background:#143740;border-radius:5px;font-size:11px}
-#reading .metric-cell b,#reading .cover-row b{margin:0;color:#a5f0dc}
-#metrics .cover-row:hover,#metrics .cover-row:focus-visible{background:#31575d}
-.measurement-notes{font-size:11px;margin-top:6px;color:#c1dedf}
+.measurement-notes{font-size:10px;margin-top:4px;color:#c1dedf}
 .measurement-notes summary{cursor:pointer}
-@media(max-width:1120px){#metrics{top:108px;right:10px;}#metrics:has(#diagnostics[open]){width:calc(100vw - 20px)}}
-@media(max-width:690px){#reading .metric-lane{grid-template-columns:62px minmax(0,1fr)}}
+@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(740px,calc(100vw - 20px))}}
+@media(max-width:690px){#reading .metric-lane{grid-template-columns:60px minmax(0,1fr)}header{top:12px}}
 </style>
 <header><small><a class="project-link" href="https://www.wholome.com/platforms/puerto-rico-y29kq" aria-label="Wholome Puerto Rico project">Puerto Rico</a></small><h1>Wholome Reef Ark</h1><small>Peek-a-Buoy prototype</small>
 <a class="github-link" href="https://github.com/overview-solutions/wholome-monitor" aria-label="Wholome Monitor on GitHub" title="View source on GitHub">
@@ -65,9 +53,7 @@
 </a></header>
 <aside><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
 <aside id="metrics">
-<details id="diagnostics" open><summary>Diagnostics</summary>
-<small>Simulated feed · no field data</small>
-<div id="reading"><strong class="current-heading">Current readings</strong>
+<div id="reading" aria-label="Simulated reef readings">
 <section class="metric-lane"><div><button data-metric="fish">Fish</button><small id="fish-caption"></small></div><div class="lane-cells" id="fish-cells"></div></section>
 <section class="metric-lane"><div><button data-metric="cover">Reef</button><small id="cover-caption"></small></div><div class="lane-cells" id="cover-cells"></div></section>
 <section class="metric-lane"><div><button data-metric="water">Water</button><small id="water-caption"></small></div><div class="lane-cells" id="water-cells"></div></section>
@@ -86,8 +72,7 @@
 <small id="history-selection" aria-live="polite"></small>
 </section>
 </div>
-<details class="measurement-notes"><summary>Measurement notes</summary><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
-</details>
+<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings are simulated.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
 <button class="label heatspot" id="cover-mark" data-metric="cover">Photoquadrat</button>
@@ -456,12 +441,7 @@ for(const [chart,control] of [[deploymentChart,dayControl],[dailyChart,hourContr
     drawHistory();
   };
 }
-const diagnostics=document.querySelector('#diagnostics');
-diagnostics.addEventListener('toggle',()=>{if(!diagnostics.open)highlightCover(-1);});
-document.querySelectorAll('[data-metric]').forEach(tab=>tab.onclick=()=>{
-  diagnostics.open=true;
-  selectMetric(tab.dataset.metric);
-});
+document.querySelectorAll('[data-metric]').forEach(tab=>tab.onclick=()=>selectMetric(tab.dataset.metric));
 selectMetric(selected);
 function paintQuadrat(points){
   const categories=points.flatMap((n,index)=>Array(n).fill(index));
@@ -482,6 +462,10 @@ function planktonSample(day){
 const latestPlanktonDay=archive.findLastIndex(record=>record.cover.length>0);
 const latestPlankton=latestPlanktonDay>=0?planktonSample(latestPlanktonDay):null;
 
+function fishCells(counts){
+  return taxa.map((name,i)=>'<span class="metric-cell"><span>'+name+'</span><span class="fish-count" aria-hidden="true">'+
+    '●'.repeat(counts[i])+'</span><b>'+counts[i]+'</b></span>').join('');
+}
 function cells(names,values){
   return names.map((name,i)=>'<div class="metric-cell"><span>'+name+'</span><b>'+values[i]+'</b></div>').join('');
 }
@@ -503,7 +487,7 @@ function updateMetrics(seconds){
   shown=key;
   const fish=clips[clipIndex%clips.length];
   const cover=surveys[surveyIndex%surveys.length];
-  lane('fish',richness(fish)+' taxa · MaxN',cells(taxa,fish.counts));
+  lane('fish',richness(fish)+' taxa · MaxN',fishCells(fish.counts));
   lane('cover','25 scored points',coverRows(cover,value=>value*4+'%'));
   gridPoints.forEach(point=>{point.visible=selected==='cover';});
   paintQuadrat(cover);

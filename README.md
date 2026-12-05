@@ -9,7 +9,7 @@ Open [Wholome-Reef-Ark.html](Wholome-Reef-Ark.html) in a WebGL-capable browser. 
 - Drag to orbit, and scroll or pinch to zoom.
 - The Looking Glass corner window lets the reef scene show through its transparent openings and links to [Overview Solutions](https://overview.solutions/).
 - Select **Run float cycle** to see the proposed surfacing and recovery sequence.
-- **Diagnostics** opens by default with fish, reef, and water lanes. Select a lane or a measurement marker to change which metric the timelines show.
+- The readings panel shows fish, reef, and water layers. Select a lane or a measurement marker to change which metric the timelines show.
 - The deployment timeline runs from the simulated March 15, 2025 installation through today in Puerto Rico. Select a date to inspect the adjacent daily timeline. The timelines sit in a layer below the current simulated readings. Gaps indicate missed observations. Phytoplankton counts and chlorophyll-a represent simulated periodic lab samples.
 
 The buoy, camera, and sampling workflows are design concepts. The viewer has no live instrument connection.
