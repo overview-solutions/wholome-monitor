@@ -33,7 +33,7 @@ header{display:flex;align-items:center;gap:10px}
 .timeline-legend button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
 .timeline{display:flex;flex-direction:column;min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
-.timeline svg{display:block;width:100%;height:clamp(132px,23dvh,220px);flex:none}
+.timeline svg{display:block;width:100%;height:clamp(112px,19dvh,185px);flex:none}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-months{position:relative;height:13px;color:#b9d7d8;font-size:9px;overflow:hidden}
@@ -54,6 +54,7 @@ header{display:flex;align-items:center;gap:10px}
   #metrics .water-events button span{display:none}
   #metrics .water-events button[aria-pressed="true"]{outline:1px solid #fff}
 }
+#timeline-tooltip{position:fixed;z-index:5;pointer-events:none;padding:5px 8px;border:1px solid #6ea5aa;border-radius:5px;background:#06222b;color:#efffff;font-size:11px;white-space:nowrap}
 </style>
 <main id="reef-viewport" aria-label="Three-dimensional reef scene">
 <header>
@@ -96,6 +97,7 @@ header{display:flex;align-items:center;gap:10px}
 
 </div>
 </aside>
+<output id="timeline-tooltip" hidden></output>
 <!--
 Three.js r160 — The MIT License
 
@@ -477,18 +479,18 @@ const archive=Array.from({length:archiveEnd+1},(_,day)=>{
 const richness=record=>record.counts.filter(count=>count>0).length;
 const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
 const timelineMetric={
-  fish:{value:richness,label:'Observed taxa',unit:' taxa',color:'#91b9ff',range:[0,4],gap:[2,5]},
-  cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%',color:'#ffa58a',range:[0,100],gap:[7,1]},
-  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',range:[4,8],gap:[1,1],source:'Optical dissolved oxygen probe'}
+  fish:{value:richness,label:'Observed taxa',unit:' taxa',color:'#91b9ff',gap:[2,5]},
+  cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%',color:'#ffa58a',gap:[7,1]},
+  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',gap:[1,1],source:'Optical dissolved oxygen probe'}
 };
 const waterMetrics={
   oxygen:timelineMetric.water,
-  oxygenSaturation:{label:'O₂ saturation',unit:'%',range:[60,120],source:'Derived from oxygen, temperature, salinity, and pressure. Demo uses an illustrative reference.'},
-  temperature:{label:'Temperature',unit:' °C',range:[25,31],source:'Thermistor'},
-  ph:{label:'pH',unit:'',range:[7.8,8.4],source:'Calibrated seawater pH sensor'},
-  turbidity:{label:'Turbidity',unit:' FNU',range:[0,20],source:'Optical turbidity sensor calibrated in FNU'},
-  salinity:{label:'Practical salinity',unit:'',range:[34,37],source:'Derived from conductivity and temperature, with pressure compensation as needed'},
-  orpGradient:{label:'Vertical ORP gradient',unit:' mV/m',range:[0,150],source:'Two ORP probes on the same reference scale, 0.5 m apart. Upper minus lower potential per meter.'}
+  oxygenSaturation:{label:'O₂ saturation',unit:'%',source:'Derived from oxygen, temperature, salinity, and pressure. Demo uses an illustrative reference.'},
+  temperature:{label:'Temperature',unit:' °C',source:'Thermistor'},
+  ph:{label:'pH',unit:'',source:'Calibrated seawater pH sensor'},
+  turbidity:{label:'Turbidity',unit:' FNU',source:'Optical turbidity sensor calibrated in FNU'},
+  salinity:{label:'Practical salinity',unit:'',source:'Derived from conductivity and temperature, with pressure compensation as needed'},
+  orpGradient:{label:'Vertical ORP gradient',unit:' mV/m',source:'Two ORP probes on the same reference scale, 0.5 m apart. Upper minus lower potential per meter.'}
 };
 const sensorColors=['#84dcff','#ffcb77','#e5a8ff','#e3bb8c','#a9db83','#f5a2c2'];
 Object.entries(waterMetrics).filter(([key])=>key!=='oxygen').forEach(([key,metric],index)=>{
@@ -502,23 +504,27 @@ const history=metricEntries.map(([key,metric])=>archive.flatMap((entry,index)=>{
 }));
 document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,metric])=>
   '<button type="button" data-metric="'+key+'" title="'+(metric.source??metric.label)+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
+const timelineTooltip=document.querySelector('#timeline-tooltip');
+const plottedTracks=new WeakMap();
 function plotTimeline(chart,series,maxX,selectedX){
   const deployment=chart===deploymentChart;
   const x=index=>timelineX(index,maxX);
   const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="173" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
-  const traces=series.map((points,index)=>{
+  const tracks=series.map((points,index)=>{
     const [,metric]=metricEntries[index];
-    const [low,high]=metric.range;
-    const baseline=(index+1)*19;
-    const position=value=>baseline-2-15*T.MathUtils.clamp((value-low)/(high-low),0,1);
-    let last=-Infinity;
-    const path=points.map(([time,value])=>{
-      const command=time-last>metric.gap[deployment?0:1]?'M':'L';
-      last=time;
-      return command+x(time).toFixed(2)+' '+position(value).toFixed(2);
-    }).join(' ');
-    const dots=deployment?'':points.map(([time,value])=>'<circle cx="'+x(time)+'" cy="'+position(value)+'" r="1.4" fill="'+metric.color+'"/>').join('');
-    return '<path d="M5 '+baseline+'H175" stroke="#44676e"/><path d="'+path+'" fill="none" stroke="'+metric.color+'" stroke-width="1.25" vector-effect="non-scaling-stroke"><title>'+metric.label+'</title></path>'+dots;
+    const values=points.map(([,value])=>value);
+    const low=Math.min(...values),high=Math.max(...values);
+    const position=value=>high===low?90:170-160*(value-low)/(high-low);
+    return {metric,gap:metric.gap[deployment?0:1],points:points.map(([time,value])=>({time,value,x:x(time),y:position(value)}))};
+  });
+  plottedTracks.set(chart,tracks);
+  const traces=tracks.map(({points,metric,gap})=>{
+    const path=points.map(({time,x,y},i)=>
+      (i&&time-points[i-1].time<=gap?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+    const dots=points.filter((point,i)=>!deployment||
+      ((i===0||point.time-points[i-1].time>gap)&&(i===points.length-1||points[i+1].time-point.time>gap)))
+      .map(({x,y})=>'<circle cx="'+x+'" cy="'+y+'" r="1.4" fill="'+metric.color+'"/>').join('');
+    return '<path d="'+path+'" fill="none" stroke="'+metric.color+'" stroke-width="1.25" vector-effect="non-scaling-stroke"><title>'+metric.label+'</title></path>'+dots;
   }).join('');
   const ticks=deployment?monthTicks.map(({day})=>'<line x1="'+x(day)+'" x2="'+x(day)+'" y1="3" y2="178" stroke="#b9d7d8" opacity=".22" vector-effect="non-scaling-stroke"/>').join(''):'';
   const outlook=deployment&&todayDay<archiveEnd?'<rect x="'+x(todayDay)+'" y="3" width="'+(x(archiveEnd)-x(todayDay))+'" height="173" fill="#9470c1" opacity=".22"><title>Illustrative outlook after today</title></rect>':'';
@@ -539,9 +545,46 @@ function drawHistory(){
   document.querySelector('#history-selection').textContent=formatDay(day)+(day>todayDay||(day===todayDay&&hour>localNow.getUTCHours())?' (outlook scenario)':'')+' · '+String(hour).padStart(2,'0')+':00 AST · '+
     (reading?metric.label+' '+Number(reading[1].toFixed(2))+metric.unit:'No '+metric.label.toLowerCase()+' reading');
 }
+function hideTimelineTooltip(){
+  timelineTooltip.hidden=true;
+}
+function inspectTimeline(chart,event){
+  const cursor=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
+  const bounds=chart.getBoundingClientRect();
+  const xScale=bounds.width/180,yScale=bounds.height/180;
+  let nearest=null,closest=9;
+  for(const {metric,points,gap} of plottedTracks.get(chart)){
+    const nextIndex=points.findIndex(point=>point.x>=cursor.x);
+    const next=points[nextIndex],previous=points[nextIndex<0?points.length-1:nextIndex-1];
+    for(const point of [previous,next]){
+      if(!point)continue;
+      const distance=Math.hypot((cursor.x-point.x)*xScale,(cursor.y-point.y)*yScale);
+      if(distance<closest){closest=distance;nearest={metric,point};}
+    }
+    if(previous&&next&&next.time-previous.time<=gap){
+      const fraction=(cursor.x-previous.x)/(next.x-previous.x);
+      const distance=Math.abs(cursor.y-T.MathUtils.lerp(previous.y,next.y,fraction))*yScale+.01;
+      if(distance<closest){
+        closest=distance;
+        nearest={metric,point:fraction<.5?previous:next};
+      }
+    }
+  }
+  if(!nearest){hideTimelineTooltip();return;}
+  const {metric,point}=nearest;
+  const timestamp=chart===deploymentChart?formatDay(point.time)+' · daily mean':
+    String(point.time).padStart(2,'0')+':00 AST';
+  timelineTooltip.textContent=metric.label+' · '+Number(point.value.toFixed(2))+metric.unit+' · '+timestamp;
+  timelineTooltip.hidden=false;
+  timelineTooltip.style.left=Math.max(4,Math.min(event.clientX+12,innerWidth-timelineTooltip.offsetWidth-6))+'px';
+  timelineTooltip.style.top=Math.max(4,event.clientY-timelineTooltip.offsetHeight-12)+'px';
+}
 dayControl.oninput=hourControl.oninput=drawHistory;
 for(const [chart,control] of [[deploymentChart,dayControl],[dailyChart,hourControl]]){
+  chart.onpointermove=event=>inspectTimeline(chart,event);
+  chart.onpointerleave=hideTimelineTooltip;
   chart.onclick=event=>{
+    hideTimelineTooltip();
     const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
     control.value=String(Math.round(T.MathUtils.clamp((point.x-5)/170,0,1)*Number(control.max)));
     drawHistory();
