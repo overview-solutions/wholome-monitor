@@ -34,6 +34,9 @@ body{display:grid;grid-template-rows:minmax(220px,1fr) auto;height:100dvh}
 .timeline svg{display:block;width:100%;height:clamp(62px,14dvh,120px);flex:none}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
+#deployment-months{position:relative;height:13px;color:#b9d7d8;font-size:9px;overflow:hidden}
+#deployment-months span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:700px){#deployment-months span:not(.quarter-month){display:none}}
 #deployment-span{color:#ffa3a3}
 @media(max-width:700px){
   header{top:12px}
@@ -68,6 +71,7 @@ body{display:grid;grid-template-rows:minmax(220px,1fr) auto;height:100dvh}
 <section class="timeline" aria-label="Deployment history">
 <strong>Since installation</strong>
 <svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen since installation"></svg>
+<div id="deployment-months" aria-hidden="true"></div>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
 <div class="water-events" id="water-events" aria-label="Simulated water events"></div>
@@ -345,6 +349,19 @@ const deploymentChart=document.querySelector('#deployment-chart');
 const dailyChart=document.querySelector('#daily-chart');
 const dateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const formatDay=day=>dateFormat.format(installStamp+day*dayMs);
+const monthFormat=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'});
+const monthTicks=[];
+for(let month=new Date(installStamp);month.getTime()<=todayStamp;month.setUTCMonth(month.getUTCMonth()+1)){
+  month.setUTCDate(1);
+  const day=(month.getTime()-installStamp)/dayMs;
+  if(day<0)continue;
+  const monthIndex=month.getUTCMonth();
+  const label=monthIndex===0?String(month.getUTCFullYear()):monthFormat.format(month);
+  monthTicks.push({day,label,quarter:monthIndex%3===0});
+}
+const timelineX=(index,maxX)=>5+170*index/Math.max(1,maxX);
+document.querySelector('#deployment-months').innerHTML=monthTicks.map(({day,label,quarter})=>
+  '<span class="'+(quarter?'quarter-month':'')+'" style="left:'+(100*timelineX(day,archiveEnd)/180)+'%">'+label+'</span>').join('');
 dayControl.max=dayControl.value=String(archiveEnd);
 hourControl.value=String(localNow.getUTCHours());
 document.querySelector('#deployment-span').textContent='Installed '+formatDay(0)+' → Today';
@@ -442,7 +459,7 @@ document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,met
   '<button type="button" data-metric="'+key+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
 function plotTimeline(chart,series,maxX,selectedX){
   const deployment=chart===deploymentChart;
-  const x=index=>5+170*index/Math.max(1,maxX);
+  const x=index=>timelineX(index,maxX);
   const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="112" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
   const traces=series.map((points,index)=>{
     const [,metric]=metricEntries[index];
@@ -458,7 +475,8 @@ function plotTimeline(chart,series,maxX,selectedX){
     const dots=deployment?'':points.map(([time,value])=>'<circle cx="'+x(time)+'" cy="'+position(value)+'" r="2" fill="'+metric.color+'"/>').join('');
     return '<path d="M5 '+baseline+'H175" stroke="#44676e"/><path d="'+path+'" fill="none" stroke="'+metric.color+'" stroke-width="1.25" vector-effect="non-scaling-stroke"><title>'+metric.label+'</title></path>'+dots;
   }).join('');
-  chart.innerHTML=bands+traces+'<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="3" y2="115" stroke="#fff3cc"/>'+
+  const ticks=deployment?monthTicks.map(({day})=>'<line x1="'+x(day)+'" x2="'+x(day)+'" y1="3" y2="120" stroke="#b9d7d8" opacity=".22" vector-effect="non-scaling-stroke"/>').join(''):'';
+  chart.innerHTML=ticks+bands+traces+'<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="3" y2="115" stroke="#fff3cc"/>'+
     (deployment?'<circle cx="5" cy="116" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
 }
 function drawHistory(){
