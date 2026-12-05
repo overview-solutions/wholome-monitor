@@ -44,9 +44,14 @@ header{display:flex;align-items:center;gap:10px}
   #float-controls p{font-size:12px}
   .timeline-layer{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 }
-#metrics .water-events{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:3px}
-#metrics .water-events button{padding:1px 4px;font-size:9px;background:#183c45;border-left:2px solid var(--event-color)}
+#metrics .water-events{position:relative;height:18px;margin-top:2px}
+#metrics .water-events button{position:absolute;top:0;left:var(--event-position);transform:translateX(-50%);padding:1px 4px;font-size:9px;white-space:nowrap;background:#183c45;border-left:2px solid var(--event-color)}
 #metrics .water-events button[aria-pressed="true"]{background:#31575d;color:#fff}
+@media(max-width:900px){
+  #metrics .water-events button{width:13px;height:13px;padding:0;background:var(--event-color);border:1px solid #183c45;border-radius:50%}
+  #metrics .water-events button span{display:none}
+  #metrics .water-events button[aria-pressed="true"]{outline:1px solid #fff}
+}
 </style>
 <main id="reef-viewport" aria-label="Three-dimensional reef scene">
 <header>
@@ -71,11 +76,11 @@ header{display:flex;align-items:center;gap:10px}
 <div class="timeline-legend" id="timeline-legend"></div>
 <section class="timeline" aria-label="Deployment history">
 <strong>Since installation</strong>
+<div class="water-events" id="water-events" aria-label="Simulated water events"></div>
 <svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen since installation"></svg>
 <div id="deployment-months" aria-hidden="true"></div>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
-<div class="water-events" id="water-events" aria-label="Simulated water events"></div>
 </section>
 <section class="timeline" aria-label="Daily readings">
 <strong>Selected day</strong>
@@ -367,12 +372,17 @@ const waterEvents=[
 ];
 const eventControls=document.querySelector('#water-events');
 const availableEvents=waterEvents.filter(event=>event.end<=archiveEnd);
-eventControls.innerHTML=availableEvents.map((event,i)=>'<button type="button" data-event="'+i+'" style="--event-color:'+event.color+'">'+event.name+'</button>').join('');
+const eventDay=event=>Math.round((event.start+event.end)/2);
+eventControls.innerHTML=availableEvents.map(event=>{
+  const position=100*timelineX(eventDay(event),archiveEnd)/180;
+  const label=event.name+' · '+formatDay(eventDay(event));
+  return '<button type="button" aria-label="'+label+'" title="'+label+'" style="--event-color:'+event.color+';--event-position:'+position+'%"><span>'+event.name+'</span></button>';
+}).join('');
 const eventButtons=[...eventControls.querySelectorAll('button')];
 eventButtons.forEach((button,i)=>{
   button.onclick=()=>{
     const event=availableEvents[i];
-    dayControl.value=String(Math.round((event.start+event.end)/2));
+    dayControl.value=String(eventDay(event));
     hourControl.value='12';
     drawHistory();
   };
