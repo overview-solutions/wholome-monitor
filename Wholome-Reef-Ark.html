@@ -26,6 +26,9 @@ header{display:flex;align-items:center;gap:10px}
 .github-link:focus-visible{outline:2px solid #d3eeee}
 .timeline-layer{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:5px}
 .timeline-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 9px;margin:1px 0;min-height:22px;font-size:9px}
+#timeline-legend{display:flex;flex-wrap:wrap;gap:4px}
+.timeline-legend select{color:inherit;background:#10303a;border:1px solid #39626a;border-radius:4px;font:inherit}
+.timeline-legend label{align-self:center;color:#b9d7d8}
 .timeline-legend button::before{content:"";display:inline-block;width:9px;height:2px;margin-right:4px;vertical-align:middle;background:var(--series)}
 .timeline-legend button{padding:2px 4px;background:transparent;font:inherit}
 .timeline-legend button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
@@ -73,18 +76,22 @@ header{display:flex;align-items:center;gap:10px}
 <aside id="metrics">
 
 <div class="timeline-layer" aria-label="Reading timelines">
-<div class="timeline-legend" id="timeline-legend"></div>
+<div class="timeline-legend">
+<div id="timeline-legend"></div>
+<label for="sensor-metric">Simulated water sensor</label>
+<select id="sensor-metric"></select>
+</div>
 <section class="timeline" aria-label="Deployment history">
 <strong>Since installation</strong>
 <div class="water-events" id="water-events" aria-label="Simulated water events"></div>
-<svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen since installation"></svg>
+<svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and selected water metric since installation"></svg>
 <div id="deployment-months" aria-hidden="true"></div>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
 </section>
 <section class="timeline" aria-label="Daily readings">
 <strong>Selected day</strong>
-<svg id="daily-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen across the day"></svg>
+<svg id="daily-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and selected water metric across the day"></svg>
 <input id="daily-hour" type="range" min="0" max="23" aria-label="Hour in Puerto Rico">
 <small id="history-selection" aria-live="polite"></small>
 <small id="water-conditions"></small>
@@ -430,8 +437,20 @@ const archive=Array.from({length:archiveEnd+1},(_,day)=>{
   const outage=day>=166&&day<=168;
   const water=outage?[]:Array.from({length:day===archiveEnd?localNow.getUTCHours()+1:24},(_,hour)=>{
     const diel=Math.cos((hour-16)*Math.PI/12);
-    return {hour,oxygen:6.25-.35*summer+.57*diel+.14*Math.sin(day*.36)+.1*(fluctuation(day,hour)-.5),
-      temperature:27.7+1.45*summer+.26*diel+.13*Math.cos(day*.23)};
+    const event=eventOn(day);
+    const strength=eventStrength(day,event);
+    const oxygen=6.25-.35*summer+.57*diel+.14*Math.sin(day*.36)+.1*(fluctuation(day,hour)-.5)-
+      (event?.name==='Algae bloom' ? .42*strength : 0);
+    const temperature=27.7+1.45*summer+.26*diel+.13*Math.cos(day*.23);
+    const salinity=35.6+.38*summer+.14*Math.sin(day*.09)-(event?.name==='Storm' ? .7*strength : 0);
+    // Illustrative saturation reference for the demo's narrow temperature and salinity range.
+    const saturationReference=6.5-.105*(temperature-27.7)-.04*(salinity-35.6);
+    const upperOrp=240+22*diel+13*Math.sin(day*.29);
+    const lowerOrp=upperOrp-32-12*Math.sin(day*.24)-24*strength;
+    return {hour,oxygen,temperature,salinity,oxygenSaturation:100*oxygen/saturationReference,
+      ph:8.11+.085*diel+.045*Math.sin(day*.18)-(event?.name==='Algae bloom' ? .07*strength : 0),
+      turbidity:.8+1.2*fluctuation(day,hour)+(event?.name==='Sediment plume'?15:6)*strength,
+      orpGradient:(upperOrp-lowerOrp)/.5};
   });
   const fish=outage||age%11===3?[]:[7,10,13,16,18].filter(hour=>day!==archiveEnd||hour<=localNow.getUTCHours()).map(hour=>{
     const visibility=Math.max(1,4.5+3*fluctuation(day,hour)-.7*summer-3*eventStrength(day,eventOn(day)));
@@ -454,12 +473,31 @@ const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
 const timelineMetric={
   fish:{value:richness,label:'Observed taxa',unit:' taxa',color:'#91b9ff',range:[0,4],gap:[2,5]},
   cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%',color:'#ffa58a',range:[0,100],gap:[7,1]},
-  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',range:[4,8],gap:[1,1]}
+  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',range:[4,8],gap:[1,1],source:'Optical dissolved oxygen probe'}
 };
-const metricEntries=Object.entries(timelineMetric);
-document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([key,metric])=>
-  '<button type="button" data-metric="'+key+'" style="--series:'+metric.color+'">'+metric.label+'</button>').join('');
+const waterMetrics={
+  oxygen:timelineMetric.water,
+  oxygenSaturation:{label:'O₂ saturation',unit:'%',range:[60,120],source:'Derived from oxygen, temperature, salinity, and pressure. Demo uses an illustrative reference.'},
+  temperature:{label:'Temperature',unit:' °C',range:[25,31],source:'Thermistor'},
+  ph:{label:'pH',unit:'',range:[7.8,8.4],source:'Calibrated seawater pH sensor'},
+  turbidity:{label:'Turbidity',unit:' FNU',range:[0,20],source:'Optical turbidity sensor calibrated in FNU'},
+  salinity:{label:'Practical salinity',unit:'',range:[34,37],source:'Derived from conductivity and temperature, with pressure compensation as needed'},
+  orpGradient:{label:'Vertical ORP gradient',unit:' mV/m',range:[0,150],source:'Two ORP probes on the same reference scale, 0.5 m apart. Upper minus lower potential per meter.'}
+};
+const sensorControl=document.querySelector('#sensor-metric');
+sensorControl.innerHTML=Object.entries(waterMetrics).map(([key,metric])=>
+  '<option value="'+key+'">'+metric.label+'</option>').join('');
+sensorControl.value='oxygen';
+sensorControl.onchange=()=>{
+  const key=sensorControl.value;
+  const metric=waterMetrics[key];
+  timelineMetric.water={...waterMetrics.oxygen,...metric,value:record=>record[key]};
+  selectMetric('water');
+};
+document.querySelector('#timeline-legend').innerHTML=Object.entries(timelineMetric).map(([key,metric])=>
+  '<button type="button" data-metric="'+key+'" style="--series:'+metric.color+'">'+(key==='water'?'Water':metric.label)+'</button>').join('');
 function plotTimeline(chart,series,maxX,selectedX){
+  const metricEntries=Object.entries(timelineMetric);
   const deployment=chart===deploymentChart;
   const x=index=>timelineX(index,maxX);
   const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="112" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
@@ -486,6 +524,9 @@ function drawHistory(){
   showWaterConditions(day,hour);
   updateSceneAtTime(day,hour);
   const metric=timelineMetric[selected];
+  const metricEntries=Object.entries(timelineMetric);
+  const waterMetric=timelineMetric.water;
+  sensorControl.title=waterMetric.source;
   const history=metricEntries.map(([key,series])=>archive.flatMap((entry,index)=>
     entry[key].length?[[index,mean(entry[key].map(series.value))]]:[]));
   const daily=metricEntries.map(([key,series])=>archive[day][key].map(record=>[record.hour,series.value(record)]));
@@ -493,6 +534,9 @@ function drawHistory(){
   plotTimeline(dailyChart,daily,23,hour);
   const record=archive[day][selected].find(record=>record.hour===hour);
   const reading=record?[hour,metric.value(record)]:null;
+  const waterRecord=archive[day].water.find(entry=>entry.hour===hour);
+  sensorControl.setAttribute('aria-description',waterMetric.source+(waterRecord?
+    ' · '+Number(waterMetric.value(waterRecord).toFixed(2))+waterMetric.unit:' · No reading for selected hour'));
   document.querySelector('#history-selection').textContent=formatDay(day)+' · '+String(hour).padStart(2,'0')+':00 AST · '+
     (reading?metric.label+' '+Number(reading[1].toFixed(2))+metric.unit:'No '+metric.label.toLowerCase()+' reading');
 }
