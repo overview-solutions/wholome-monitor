@@ -91,7 +91,7 @@
 <small id="water-conditions"></small>
 </section>
 </div>
-<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings are simulated.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
+<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings are simulated. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
 <button class="label heatspot" id="cover-mark" data-metric="cover">Photoquadrat</button>
@@ -323,12 +323,6 @@ const corners=[[0,0],[1,0],[1,1],[0,1],[0,0]].map(([x,z])=>quadratStation.clone(
 scene.add(new T.Line(new T.BufferGeometry().setFromPoints(corners),new T.LineBasicMaterial({color:0xffdc9f})));
 const pointPalette=[0xffaf8b,0xd8d76f,0x6be0af,0xb4adad];
 const gridPoints=Array.from({length:25},(_,i)=>rounded(pointPalette[0],quadratStation.x+.10+(i%5)*.2,quadratStation.y+.06,quadratStation.z+.10+Math.floor(i/5)*.2,.034,.034,.034));
-const clips=[
-  {counts:[3,5,1,0],visibility:7},
-  {counts:[4,2,2,1],visibility:6},
-  {counts:[1,4,0,2],visibility:8}
-];
-const surveys=[[8,6,4,7],[9,5,4,7],[8,5,5,7]];
 const taxa=['Blue tang','Bluehead wrasse','Stoplight parrotfish','Yellowtail snapper'];
 const coverTypes=['Live hard coral','Turf algae','Macroalgae','Other substrate'];
 let highlightedCover=-1;
@@ -370,7 +364,7 @@ for(const event of ['pointerout','focusout']){
 }
 const method=document.querySelector('#method');
 const tabs=[...document.querySelectorAll('[data-metric]')];
-let selected='fish', shown='';
+let selected='fish';
 const explanations={
   fish:'Review a fixed 10-minute clip and identify each visible taxon. MaxN is its highest simultaneous count in any frame. Use matched views, visibility and effort for comparisons. These are detections and relative counts within the camera view.',
   cover:'Photograph the same marked patch at a fixed angle and scale. Classify the substrate at each marked point. Cover is the share of scorable points in each category. This patch estimates local cover. Repeat across multiple patches to characterize the reef.',
@@ -383,7 +377,6 @@ function selectMetric(metric){
   tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.metric===metric)));
   cone.visible=metric==='fish';
   gridPoints.forEach(point=>{point.visible=metric==='cover';});
-  shown='';
   drawHistory();
 }
 const installStamp=Date.UTC(2025,2,15);
@@ -503,6 +496,7 @@ function plotTimeline(chart,points,maxX,selectedX){
 function drawHistory(){
   const day=Number(dayControl.value),hour=Number(hourControl.value);
   showWaterConditions(day,hour);
+  updateMetrics(day,hour);
   const metric=timelineMetric[selected];
   const points=archive.flatMap((entry,index)=>entry[selected].length?[[index,mean(entry[selected].map(metric.value))]]:[]);
   const daily=archive[day][selected].map(record=>[record.hour,metric.value(record)]);
@@ -521,7 +515,6 @@ for(const [chart,control] of [[deploymentChart,dayControl],[dailyChart,hourContr
   };
 }
 document.querySelectorAll('[data-metric]').forEach(tab=>tab.onclick=()=>selectMetric(tab.dataset.metric));
-selectMetric(selected);
 function paintQuadrat(points){
   const categories=points.flatMap((n,index)=>Array(n).fill(index));
   gridPoints.forEach((point,index)=>{
@@ -538,9 +531,6 @@ function planktonSample(day){
     chlorophyll:.20+.31*season+.14*fluctuation(day,11)
   };
 }
-const latestPlanktonDay=archive.findLastIndex(record=>record.cover.length>0);
-const latestPlankton=latestPlanktonDay>=0?planktonSample(latestPlanktonDay):null;
-
 function fishCells(counts){
   const colors=['#719cf8','#d6db8d','#61d5b0','#f1c875'];
   return taxa.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+', MaxN '+counts[i]+'"><span class="fish-icon" aria-hidden="true" style="--fish:'+colors[i]+'"></span><b>'+counts[i]+'</b></span>').join('');
@@ -559,28 +549,36 @@ function lane(metric,caption,content){
     row.dataset.rendered=content;
   }
 }
-function updateMetrics(seconds){
+function latestSample(metric,day,hour){
+  for(let index=day;index>=0;index--){
+    const record=archive[index][metric].findLast(entry=>index<day||entry.hour<=hour);
+    if(record)return {day:index,record};
+  }
+  return null;
+}
+function sampleTime(sample){
+  return formatDay(sample.day).replace(/, \d{4}$/,'')+' '+String(sample.record.hour).padStart(2,'0')+':00';
+}
+function updateMetrics(day,hour){
+  const fish=latestSample('fish',day,hour);
+  const reef=latestSample('cover',day,hour);
+  const water=archive[day].water.find(record=>record.hour===hour);
+  lane('fish',fish?sampleTime(fish)+' · MaxN':'No clip',fishCells(fish?.record.counts??taxa.map(()=> '—')));
+  lane('cover',reef?sampleTime(reef):'No survey',
+    coverRows(reef?.record.points??coverTypes.map(()=>null),value=>value===null?'—':value*4+'%'));
+  gridPoints.forEach(point=>{point.visible=selected==='cover'&&!!reef;});
+  if(reef)paintQuadrat(reef.record.points);
 
-  const sample=Math.floor(seconds/3),clipIndex=Math.floor(seconds/15),surveyIndex=Math.floor(seconds/33);
-  const key=[selected,sample,clipIndex,surveyIndex].join('/');
-  if(key===shown)return;
-  shown=key;
-  const fish=clips[clipIndex%clips.length];
-  const cover=surveys[surveyIndex%surveys.length];
-  lane('fish',richness(fish)+' taxa · MaxN',fishCells(fish.counts));
-  lane('cover','25 scored points',coverRows(cover,value=>value*4+'%'));
-  gridPoints.forEach(point=>{point.visible=selected==='cover';});
-  paintQuadrat(cover);
-
-  const plankton=latestPlankton;
-  const oxygen=6.27+.23*Math.sin(sample*.66),temperature=27.8+.16*Math.sin(sample*.19);
-  lane('water',plankton?'Lab · '+formatDay(latestPlanktonDay):'Probe only',cells(
+  const plankton=reef?planktonSample(reef.day):null;
+  const probe=water?'Probe at '+String(hour).padStart(2,'0')+':00':'No probe reading';
+  lane('water',plankton?probe+' · Lab '+sampleTime(reef):probe,cells(
     ['Dissolved O₂','Temperature',...planktonGroups,'Detected groups','Chlorophyll-a'],
-    [oxygen.toFixed(2)+' mg/L',temperature.toFixed(1)+' °C',
+    [water?water.oxygen.toFixed(2)+' mg/L':'—',water?water.temperature.toFixed(1)+' °C':'—',
       ...planktonGroups.map((_,i)=>plankton?plankton.groups[i].toLocaleString()+' cells/L':'—'),
       plankton?plankton.groups.filter(count=>count>0).length:'—',
       plankton?plankton.chlorophyll.toFixed(2)+' µg/L':'—']));
 }
+selectMetric(selected);
 
 const phase=document.querySelector('#phase'), detail=document.querySelector('#detail'), button=document.querySelector('#run');
 let started=null, previous=-1;
@@ -623,10 +621,7 @@ addEventListener('resize',resize); resize();
 document.querySelector('#reset').onclick();
 const labels=[['ark',v(-2.4,6.4,.15)],['water-mark',markers.water],['float',v()],['fish-mark',markers.fish],['cover-mark',markers.cover]].map(([id,point])=>({element:document.getElementById(id),point}));
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let feedStart;
 function frame(now){
-  feedStart ??= now;
-  updateMetrics((now-feedStart)/1000);
   const elapsed=now*.001, ambient=reduceMotion?0:elapsed;
   const t=started===null?0:(now-started)*.001;
   let state=0, lift=0;
