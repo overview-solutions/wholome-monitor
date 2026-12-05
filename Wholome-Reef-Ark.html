@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefbfa;background:#09212a;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}header,aside,footer{position:absolute;z-index:1}header{top:26px;left:30px;pointer-events:none}h1{font:600 clamp(26px,4vw,48px) Georgia,serif;margin:6px 0}small{color:#a8e3df;letter-spacing:.13em;text-transform:uppercase}aside{bottom:26px;left:30px;width:min(345px,calc(100vw - 60px));padding:18px;background:#06222be8;border:1px solid #75c5c455;border-radius:16px}strong{font-size:17px}p{margin:8px 0 14px;color:#c1dedf;line-height:1.45}button{cursor:pointer;color:#082b30;background:#a5f0dc;border:0;padding:9px 13px;border-radius:8px;font:600 14px system-ui}button+button{margin-left:7px;background:#234950;color:white}footer{right:30px;bottom:26px;color:#c5e6e7;pointer-events:none;text-shadow:0 1px 3px #10252b}.label{position:absolute;pointer-events:none;transform:translateY(-50%);padding:4px 8px;background:#082833e8;border-left:2px solid #ace9dc;white-space:nowrap;font-size:12px;color:#e4fbf4}@media(max-width:700px){header,aside{left:14px}aside{bottom:14px;width:min(340px,calc(100vw - 28px))}footer{display:none}.label{font-size:10px}}
 
-#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(550px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
+#metrics{top:26px;right:25px;bottom:auto;left:auto;width:min(790px,calc(100vw - 390px));padding:8px 10px;background:#06222bef}
 #metrics button{margin:0;color:inherit}
 #method{font-size:11px;margin:6px 0 0}
 .heatspot{pointer-events:auto;color:#e4fbf4;font-weight:600;border-radius:3px}
@@ -47,16 +47,20 @@
 #reading #water-cells{gap:2px 6px}
 #reading #water-cells .visual-metric{min-height:17px;gap:2px;font-size:10px}
 #reading #water-cells .visual-metric b{font-variant-numeric:tabular-nums}
-.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:3px}
-.timeline{min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
+.panel-layout{display:grid;grid-template-columns:minmax(215px,.85fr) minmax(0,1.15fr);gap:8px;align-items:stretch}
+.timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.timeline-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 9px;margin:1px 0;font-size:9px}
+.timeline-legend span::before{content:"";display:inline-block;width:9px;height:2px;margin-right:4px;vertical-align:middle;background:var(--series)}
+@media(max-width:620px){.panel-layout{grid-template-columns:minmax(0,1fr)}}
+.timeline{display:flex;flex-direction:column;min-width:0;padding:3px 5px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
-.timeline svg{display:block;width:100%;height:27px}
+.timeline svg{display:block;width:100%;height:auto;min-height:108px;flex:1 0 108px}
 .timeline input{width:100%;accent-color:#a5f0dc;margin:0}
 #metrics .timeline small{display:block;font-size:9px;letter-spacing:0;text-transform:none}
 #deployment-span{color:#ffa3a3}
 .measurement-notes{font-size:10px;margin-top:4px;color:#c1dedf}
 .measurement-notes summary{cursor:pointer}
-@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(550px,calc(100vw - 20px))}}
+@media(max-width:1120px){#metrics{top:108px;right:10px;width:min(790px,calc(100vw - 20px))}}
 @media(max-width:690px){#reading .metric-lane{grid-template-columns:60px minmax(0,1fr)}header{top:12px}}
 #metrics .water-events{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:3px}
 #metrics .water-events button{padding:1px 4px;font-size:9px;background:#183c45;border-left:2px solid var(--event-color)}
@@ -70,28 +74,31 @@
 </a></header>
 <aside><strong id="phase" aria-live="polite">Docked · monitoring</strong><p id="detail">The ESP32 pod logs oxygen and temperature. The float sits in its cradle.</p><button id="run">Run float cycle</button><button id="reset">Reset view</button></aside>
 <aside id="metrics">
+<div class="panel-layout">
 <div id="reading" aria-label="Simulated reef readings">
 <section class="metric-lane"><div><button data-metric="fish">Fish</button><small id="fish-caption"></small></div><div class="lane-cells" id="fish-cells"></div></section>
 <section class="metric-lane"><div><button data-metric="cover">Reef</button><small id="cover-caption"></small></div><div class="lane-cells" id="cover-cells"></div></section>
 <section class="metric-lane"><div><button data-metric="water">Water</button><small id="water-caption"></small></div><div class="lane-cells" id="water-cells"></div></section>
 </div>
 <div class="timeline-layer" aria-label="Reading timelines">
+<div class="timeline-legend" id="timeline-legend"></div>
 <section class="timeline" aria-label="Deployment history">
 <strong>Since installation</strong>
-<svg id="deployment-chart" viewBox="0 0 180 60" preserveAspectRatio="none" role="img" aria-label="Selected metric since installation"></svg>
+<svg id="deployment-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen since installation"></svg>
 <input id="deployment-day" type="range" min="0" aria-label="Date since installation">
 <small id="deployment-span"></small>
 <div class="water-events" id="water-events" aria-label="Simulated water events"></div>
 </section>
 <section class="timeline" aria-label="Daily readings">
 <strong>Selected day</strong>
-<svg id="daily-chart" viewBox="0 0 180 60" preserveAspectRatio="none" role="img" aria-label="Selected metric across the day"></svg>
+<svg id="daily-chart" viewBox="0 0 180 120" preserveAspectRatio="none" role="img" aria-label="Fish taxa, live coral cover, and dissolved oxygen across the day"></svg>
 <input id="daily-hour" type="range" min="0" max="23" aria-label="Hour in Puerto Rico">
 <small id="history-selection" aria-live="polite"></small>
 <small id="water-conditions"></small>
 </section>
 </div>
-<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings and growth are simulated. Fish in the scene illustrate the last clip’s MaxN. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
+</div>
+<details class="measurement-notes"><summary>Measurement notes</summary><p>Readings and growth are simulated. Fish in the scene illustrate the last clip’s MaxN. Fish, reef, and lab values use the latest sample at or before the selected time. Probe readings use the selected hour. Timeline lines use separate scales for fish taxa, live coral cover, and dissolved oxygen. Points mark sampled hours.</p><p id="method"></p><p>Phytoplankton groups come from simulated weekly microscope counts. Group richness counts detected groups. Chlorophyll-a is a biomass proxy. The pod measures oxygen and temperature.</p></details>
 </aside>
 <button class="label heatspot" id="fish-mark" data-metric="fish">Fish camera</button>
 <button class="label heatspot" id="cover-mark" data-metric="cover">Photoquadrat</button>
@@ -488,31 +495,46 @@ const archive=Array.from({length:archiveEnd+1},(_,day)=>{
 const richness=record=>record.counts.filter(count=>count>0).length;
 const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
 const timelineMetric={
-  fish:{value:richness,label:'Observed taxa',unit:' taxa'},
-  cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%'},
-  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L'}
+  fish:{value:richness,label:'Observed taxa',unit:' taxa',color:'#91b9ff',range:[0,4],gap:[2,5]},
+  cover:{value:record=>record.points[0]*4,label:'Live hard coral',unit:'%',color:'#ffa58a',range:[0,100],gap:[7,1]},
+  water:{value:record=>record.oxygen,label:'Dissolved O₂',unit:' mg/L',color:'#6ee2c8',range:[4,8],gap:[1,1]}
 };
-function plotTimeline(chart,points,maxX,selectedX){
-  const values=points.map(([,value])=>value);
-  const lo=Math.min(...values),span=Math.max(.01,Math.max(...values)-lo);
+const metricEntries=Object.entries(timelineMetric);
+document.querySelector('#timeline-legend').innerHTML=metricEntries.map(([,metric])=>
+  '<span style="--series:'+metric.color+'">'+metric.label+'</span>').join('');
+function plotTimeline(chart,series,maxX,selectedX){
+  const deployment=chart===deploymentChart;
   const x=index=>5+170*index/Math.max(1,maxX);
-  const y=value=>50-40*(value-lo)/span;
-  const bands=chart===deploymentChart?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="7" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="45" fill="'+event.color+'" opacity=".45"><title>Simulated '+event.name+'</title></rect>').join(''):'';
-  chart.innerHTML=bands+'<path d="M5 52H175" stroke="#44676e"/>'+
-    points.map(([index,value])=>'<circle cx="'+x(index)+'" cy="'+y(value)+'" r="'+(maxX>24?1.3:2.5)+'" fill="#83dccc"/>').join('')+
-    '<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="4" y2="54" stroke="#fff3cc"/>'+
-    (maxX>24?'<circle cx="5" cy="52" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
+  const bands=deployment?availableEvents.map(event=>'<rect x="'+x(event.start)+'" y="3" width="'+Math.max(2,x(event.end)-x(event.start))+'" height="112" fill="'+event.color+'" opacity=".25"><title>Simulated '+event.name+'</title></rect>').join(''):'';
+  const traces=series.map((points,index)=>{
+    const [,metric]=metricEntries[index];
+    const [low,high]=metric.range;
+    const baseline=(index+1)*38;
+    const position=value=>baseline-3-30*T.MathUtils.clamp((value-low)/(high-low),0,1);
+    let last=-Infinity;
+    const path=points.map(([time,value])=>{
+      const command=time-last>metric.gap[deployment?0:1]?'M':'L';
+      last=time;
+      return command+x(time).toFixed(2)+' '+position(value).toFixed(2);
+    }).join(' ');
+    const dots=deployment?'':points.map(([time,value])=>'<circle cx="'+x(time)+'" cy="'+position(value)+'" r="2" fill="'+metric.color+'"/>').join('');
+    return '<path d="M5 '+baseline+'H175" stroke="#44676e"/><path d="'+path+'" fill="none" stroke="'+metric.color+'" stroke-width="1.25" vector-effect="non-scaling-stroke"><title>'+metric.label+'</title></path>'+dots;
+  }).join('');
+  chart.innerHTML=bands+traces+'<line x1="'+x(selectedX)+'" x2="'+x(selectedX)+'" y1="3" y2="115" stroke="#fff3cc"/>'+
+    (deployment?'<circle cx="5" cy="116" r="3" fill="#ff7777"><title>Install date</title></circle>':'');
 }
 function drawHistory(){
   const day=Number(dayControl.value),hour=Number(hourControl.value);
   showWaterConditions(day,hour);
   updateMetrics(day,hour);
   const metric=timelineMetric[selected];
-  const points=archive.flatMap((entry,index)=>entry[selected].length?[[index,mean(entry[selected].map(metric.value))]]:[]);
-  const daily=archive[day][selected].map(record=>[record.hour,metric.value(record)]);
-  plotTimeline(deploymentChart,points,archiveEnd,day);
+  const history=metricEntries.map(([key,series])=>archive.flatMap((entry,index)=>
+    entry[key].length?[[index,mean(entry[key].map(series.value))]]:[]));
+  const daily=metricEntries.map(([key,series])=>archive[day][key].map(record=>[record.hour,series.value(record)]));
+  plotTimeline(deploymentChart,history,archiveEnd,day);
   plotTimeline(dailyChart,daily,23,hour);
-  const reading=daily.find(([h])=>h===hour);
+  const record=archive[day][selected].find(record=>record.hour===hour);
+  const reading=record?[hour,metric.value(record)]:null;
   document.querySelector('#history-selection').textContent=formatDay(day)+' · '+String(hour).padStart(2,'0')+':00 AST · '+
     (reading?metric.label+' '+Number(reading[1].toFixed(2))+metric.unit:'No '+metric.label.toLowerCase()+' reading');
 }
