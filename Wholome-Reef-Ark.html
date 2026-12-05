@@ -32,7 +32,18 @@
 #reading .metric-cell b,#reading .cover-row b{color:#a5f0dc;white-space:nowrap}
 #reading i{flex:none;width:6px;height:6px;border-radius:50%}
 #metrics .cover-row:hover,#metrics .cover-row:focus-visible{text-decoration:underline;outline-offset:2px}
-.fish-count{color:#8ddbd0;letter-spacing:1px;font-size:8px}
+#reading .visual-metric{position:relative;min-height:23px;cursor:help}
+#reading [data-cover]{cursor:pointer}
+#reading .visual-metric::after{content:attr(data-label);visibility:hidden;position:absolute;z-index:3;bottom:100%;left:0;width:max-content;max-width:145px;white-space:normal;padding:4px 6px;border-radius:4px;background:#061b22;color:#fff;pointer-events:none}
+#reading .visual-metric:is(:hover,:focus-visible)::after{visibility:visible}
+.fish-icon{display:inline-block;width:23px;height:13px;background:var(--fish);clip-path:polygon(0 12%,27% 35%,42% 12%,68% 1%,87% 18%,100% 50%,87% 82%,68% 99%,42% 88%,27% 65%,0 88%,8% 50%)}
+.fish-icon::after{content:"";display:block;width:3px;height:3px;border-radius:50%;margin:4px 0 0 17px;background:#06222b}
+#reading .reef-icon{width:16px;height:12px;border-radius:2px;background:var(--reef)}
+.reef-icon.coral{clip-path:polygon(15% 15%,31% 15%,31% 45%,44% 56%,44% 0,58% 0,58% 46%,76% 28%,76% 9%,91% 9%,91% 36%,65% 65%,65% 100%,36% 100%,36% 71%,15% 49%)}
+.reef-icon.turf{clip-path:polygon(0 100%,10% 25%,25% 68%,37% 10%,50% 66%,63% 22%,73% 64%,88% 33%,100% 100%)}
+.reef-icon.macro{clip-path:polygon(40% 100%,39% 65%,4% 38%,10% 17%,42% 39%,49% 0,64% 3%,62% 49%,95% 22%,100% 44%,62% 75%,62% 100%)}
+.reef-icon.substrate{clip-path:polygon(0 75%,23% 34%,42% 43%,60% 18%,80% 32%,100% 75%,86% 94%,12% 94%)}
+.water-icon{font-size:15px;line-height:1;color:#9bd8e3}
 .timeline-layer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
 .timeline{min-width:0;padding:4px 6px;background:#10303a;border-radius:6px}
 .timeline strong{display:block;font-size:11px}
@@ -330,7 +341,8 @@ function updatePointHighlights(){
   for(const point of gridPoints)point.scale.setScalar(point.userData.cover===highlightedCover?.063:.034);
 }
 function coverRows(values,format){
-  return coverTypes.map((name,i)=>'<button type="button" class="cover-row" data-cover="'+i+'"><i style="background:#'+pointPalette[i].toString(16)+'"></i>'+name+' <b>'+format(values[i])+'</b></button>').join('');
+  const shapes=['coral','turf','macro','substrate'];
+  return coverTypes.map((name,i)=>'<button type="button" class="cover-row visual-metric" data-cover="'+i+'" data-label="'+name+'" aria-label="'+name+' '+format(values[i])+'"><i aria-hidden="true" class="reef-icon '+shapes[i]+'" style="--reef:#'+pointPalette[i].toString(16)+'"></i><b>'+format(values[i])+'</b></button>').join('');
 }
 
 const metrics=document.querySelector('#metrics');
@@ -463,11 +475,12 @@ const latestPlanktonDay=archive.findLastIndex(record=>record.cover.length>0);
 const latestPlankton=latestPlanktonDay>=0?planktonSample(latestPlanktonDay):null;
 
 function fishCells(counts){
-  return taxa.map((name,i)=>'<span class="metric-cell"><span>'+name+'</span><span class="fish-count" aria-hidden="true">'+
-    '●'.repeat(counts[i])+'</span><b>'+counts[i]+'</b></span>').join('');
+  const colors=['#719cf8','#d6db8d','#61d5b0','#f1c875'];
+  return taxa.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+', MaxN '+counts[i]+'"><span class="fish-icon" aria-hidden="true" style="--fish:'+colors[i]+'"></span><b>'+counts[i]+'</b></span>').join('');
 }
 function cells(names,values){
-  return names.map((name,i)=>'<div class="metric-cell"><span>'+name+'</span><b>'+values[i]+'</b></div>').join('');
+  const marks=['◌','♨','◈','✴','∿','⁙','✦'];
+  return names.map((name,i)=>'<span class="metric-cell visual-metric" role="img" tabindex="0" data-label="'+name+'" aria-label="'+name+' '+values[i]+'"><span class="water-icon" aria-hidden="true">'+marks[i]+'</span><b>'+values[i]+'</b></span>').join('');
 }
 function lane(metric,caption,content){
   const label=document.querySelector('#'+metric+'-caption');
